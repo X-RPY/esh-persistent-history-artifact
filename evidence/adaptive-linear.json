@@ -1,0 +1,30 @@
+{
+  "field": 5,
+  "threshold": 1,
+  "epochs": 2,
+  "scope": "adaptive linear oracle, not AEAD/key-backup service",
+  "cases": [
+    {
+      "strategy": 0,
+      "assignments": 125,
+      "accepted_reads": 275,
+      "stopped_executions": 115,
+      "secret_view_distributions_equal": true
+    },
+    {
+      "strategy": 1,
+      "assignments": 125,
+      "accepted_reads": 275,
+      "stopped_executions": 115,
+      "secret_view_distributions_equal": true
+    },
+    {
+      "strategy": 2,
+      "assignments": 125,
+      "accepted_reads": 275,
+      "stopped_executions": 115,
+      "secret_view_distributions_equal": true
+    }
+  ],
+  "total_assignments": 375
+}

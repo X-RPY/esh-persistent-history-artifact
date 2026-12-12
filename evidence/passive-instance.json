@@ -1,0 +1,14 @@
+{
+  "field": 7,
+  "nodes": 5,
+  "threshold": 2,
+  "permitted_sets": 16,
+  "single_epoch_comparisons": 112,
+  "two_epoch_comparisons": 1792,
+  "refresh_coefficient_pairs": 2401,
+  "threshold_negative_control": true,
+  "public_delta_attack_reconstructs": true,
+  "production_field_epochs": 1000,
+  "production_field_reconstructions": 10000,
+  "scope": "passive share-only views; private hidden refresh increments; exact algebra checks, not malicious PSS"
+}

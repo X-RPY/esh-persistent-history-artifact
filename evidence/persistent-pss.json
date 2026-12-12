@@ -1,0 +1,125 @@
+{
+  "scope": "local authenticated-certificate callback and process-crash recovery; not PSS network or power-loss validation",
+  "crash_boundaries": 6,
+  "repetitions": 3,
+  "real_process_exit_paths": 18,
+  "cases": [
+    {
+      "stage": "candidate_persisted",
+      "repetition": 0,
+      "recovered_epoch": 0,
+      "retried_after_precommit": true
+    },
+    {
+      "stage": "slot_persisted",
+      "repetition": 0,
+      "recovered_epoch": 0,
+      "retried_after_precommit": true
+    },
+    {
+      "stage": "manifest_committed",
+      "repetition": 0,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "receipt_durable",
+      "repetition": 0,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "old_key_retired",
+      "repetition": 0,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "retirement_recorded",
+      "repetition": 0,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "candidate_persisted",
+      "repetition": 1,
+      "recovered_epoch": 0,
+      "retried_after_precommit": true
+    },
+    {
+      "stage": "slot_persisted",
+      "repetition": 1,
+      "recovered_epoch": 0,
+      "retried_after_precommit": true
+    },
+    {
+      "stage": "manifest_committed",
+      "repetition": 1,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "receipt_durable",
+      "repetition": 1,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "old_key_retired",
+      "repetition": 1,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "retirement_recorded",
+      "repetition": 1,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "candidate_persisted",
+      "repetition": 2,
+      "recovered_epoch": 0,
+      "retried_after_precommit": true
+    },
+    {
+      "stage": "slot_persisted",
+      "repetition": 2,
+      "recovered_epoch": 0,
+      "retried_after_precommit": true
+    },
+    {
+      "stage": "manifest_committed",
+      "repetition": 2,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "receipt_durable",
+      "repetition": 2,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "old_key_retired",
+      "repetition": 2,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    },
+    {
+      "stage": "retirement_recorded",
+      "repetition": 2,
+      "recovered_epoch": 1,
+      "retried_after_precommit": false
+    }
+  ],
+  "guards": [
+    "invalid-certificate-no-mutation",
+    "single-writer-lock",
+    "idempotent-commit-retry",
+    "stale-epoch-rejected",
+    "conflicting-retry-rejected"
+  ],
+  "invariant": "recovered share, certificate, key and receipt always match one committed epoch",
+  "source_sha256": "d6411d7fe9a66f755a0847b200644d61bb7eccc4fb26f9b1b41cca7f7346b4e3"
+}

@@ -1,0 +1,201 @@
+{
+  "scope": "local OS process exit, not power loss or PSS integration",
+  "cases": [
+    {
+      "case": "process_exit",
+      "boundary": "candidate_persisted",
+      "repetition": 0,
+      "exit_code": 73,
+      "recovered_epoch": 0,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "manifest_committed",
+      "repetition": 0,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "memory_published",
+      "repetition": 0,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "before_retirement",
+      "repetition": 0,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "retired_unlinked",
+      "repetition": 0,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "cleanup_recorded",
+      "repetition": 0,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "candidate_persisted",
+      "repetition": 1,
+      "exit_code": 73,
+      "recovered_epoch": 0,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "manifest_committed",
+      "repetition": 1,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "memory_published",
+      "repetition": 1,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "before_retirement",
+      "repetition": 1,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "retired_unlinked",
+      "repetition": 1,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "cleanup_recorded",
+      "repetition": 1,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "candidate_persisted",
+      "repetition": 2,
+      "exit_code": 73,
+      "recovered_epoch": 0,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "manifest_committed",
+      "repetition": 2,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "memory_published",
+      "repetition": 2,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "before_retirement",
+      "repetition": 2,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "retired_unlinked",
+      "repetition": 2,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "process_exit",
+      "boundary": "cleanup_recorded",
+      "repetition": 2,
+      "exit_code": 73,
+      "recovered_epoch": 1,
+      "files_after_recovery": 1,
+      "second_recovery_identical": true
+    },
+    {
+      "case": "cross_process_lock_and_retention",
+      "passed": true
+    },
+    {
+      "case": "truncated_manifest",
+      "failed_closed_without_mutation": true
+    },
+    {
+      "case": "checksum",
+      "failed_closed_without_mutation": true
+    },
+    {
+      "case": "missing_key",
+      "failed_closed_without_mutation": true
+    },
+    {
+      "case": "corrupt_key",
+      "failed_closed_without_mutation": true
+    },
+    {
+      "case": "historical_orphan",
+      "failed_closed_without_mutation": true
+    },
+    {
+      "case": "exception_owner_poison_and_reopen",
+      "passed": true
+    },
+    {
+      "case": "consistent_snapshot_rollback",
+      "accepted_old_epoch": 0,
+      "anti_rollback_claim": false
+    }
+  ],
+  "passed": 26
+}

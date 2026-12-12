@@ -1,0 +1,49 @@
+\section{Recoverable local vault component}
+\label{app:recoverable-vault}
+The new component is separate from the legacy replay vault and is not yet
+integrated with a PSS commit coordinator. It holds an OS file lock for its
+entire open lifetime, selecting one cooperating writer. A versioned manifest
+binds node identity, active epoch and key digest; it lists pending retirement
+and explicitly retained epochs. Each write uses temporary-file synchronization
+and atomic replacement. Windows directory-rename durability remains a platform
+assumption; process exit is tested separately from power loss.
+
+Rotation persists the candidate key, replaces the active manifest with a
+pending-retirement marker, publishes in-memory state, deletes the old key,
+and clears the marker. After an exception the owner becomes unusable until
+reopened. Recovery validates the selected key before modifying state, removes
+uncommitted future candidates, retries listed retirements and preserves listed
+retentions. It never selects the largest key filename. Checksums catch
+accidental corruption; they are not authenticated freshness roots.
+
+\begin{proposition}[Local process-exit selection]
+Assume atomic replacement, untampered manifest and key files, and all writers
+obey the held OS lock. At the enumerated rotation boundaries, reopening either
+selects the old committed epoch and discards its uncommitted successor, or
+selects the new committed epoch and retries its listed cleanup. A missing or
+corrupt selected key is rejected, rather than silently rolling back.
+\end{proposition}
+\begin{proof}
+Before manifest replacement, the old manifest still selects the unchanged old
+key; the successor file is an uncommitted future candidate. After replacement,
+the successor key has already been persisted and is the selected key. The
+old key is listed pending until deletion and a second manifest replacement.
+Exit before deletion leaves a retryable file; exit after deletion but before
+clearing the marker leaves an idempotent missing-file cleanup. Exit after the
+second replacement leaves the selected successor with an empty pending list.
+The file lock serializes cooperating processes and is released on exit.
+Schema, key-length and digest validation precede cleanup. This argument covers
+the listed process boundaries under the storage assumptions, not torn media,
+malicious writers, complete-snapshot rollback or a combined share/key commit.
+\end{proof}
+
+Six boundaries repeated three times give 18 actual child-process exits and
+fresh-process recoveries; each is reopened twice to check idempotence. The
+remaining eight controls cover OS lock contention, retained keys, truncated or
+corrupt state, missing selected keys, unknown historical keys, poisoned-owner
+rejection, and acceptance of a consistent old snapshot as a negative freshness
+control. All 26 cases pass. The event adapter separately authenticates local
+AEAD snapshot reads before adding a share row, supports either key/snapshot
+order, and rejects malformed or conflicting observations transactionally.
+Its seven-event trace reconstructs only after the declared refresh increment
+arrives; eight rejection controls and one identifier-namespace control pass.

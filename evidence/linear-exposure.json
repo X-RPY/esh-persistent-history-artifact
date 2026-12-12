@@ -1,0 +1,258 @@
+{
+  "field": 7,
+  "epochs": 2,
+  "threshold": 2,
+  "cases": [
+    {
+      "name": "two-old-shares",
+      "rows": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          4,
+          0,
+          0
+        ]
+      ],
+      "rank": 2,
+      "secret_recoverable": false,
+      "witness": null,
+      "distributions_equal": true,
+      "supports_disjoint": false,
+      "assignments": 16807
+    },
+    {
+      "name": "threshold",
+      "rows": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          3,
+          2,
+          0,
+          0
+        ]
+      ],
+      "rank": 3,
+      "secret_recoverable": true,
+      "witness": [
+        3,
+        4,
+        1
+      ],
+      "distributions_equal": false,
+      "supports_disjoint": true,
+      "assignments": 16807
+    },
+    {
+      "name": "two-per-epoch-hidden-deltas",
+      "rows": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          2,
+          4
+        ]
+      ],
+      "rank": 4,
+      "secret_recoverable": false,
+      "witness": null,
+      "distributions_equal": true,
+      "supports_disjoint": false,
+      "assignments": 16807
+    },
+    {
+      "name": "cross-epoch-attack",
+      "rows": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          4,
+          5,
+          3,
+          2
+        ]
+      ],
+      "rank": 4,
+      "secret_recoverable": true,
+      "witness": [
+        3,
+        4,
+        1,
+        6
+      ],
+      "distributions_equal": false,
+      "supports_disjoint": true,
+      "assignments": 16807
+    },
+    {
+      "name": "delta-only",
+      "rows": [
+        [
+          0,
+          6,
+          6,
+          1,
+          1
+        ],
+        [
+          0,
+          5,
+          3,
+          2,
+          4
+        ],
+        [
+          0,
+          4,
+          5,
+          3,
+          2
+        ]
+      ],
+      "rank": 2,
+      "secret_recoverable": false,
+      "witness": null,
+      "distributions_equal": true,
+      "supports_disjoint": false,
+      "assignments": 16807
+    },
+    {
+      "name": "duplicate-share",
+      "rows": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      "rank": 1,
+      "secret_recoverable": false,
+      "witness": null,
+      "distributions_equal": true,
+      "supports_disjoint": false,
+      "assignments": 16807
+    },
+    {
+      "name": "empty",
+      "rows": [],
+      "rank": 0,
+      "secret_recoverable": false,
+      "witness": null,
+      "distributions_equal": true,
+      "supports_disjoint": false,
+      "assignments": 16807
+    },
+    {
+      "name": "insufficient-delta",
+      "rows": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          4,
+          5,
+          3,
+          2
+        ]
+      ],
+      "rank": 3,
+      "secret_recoverable": false,
+      "witness": null,
+      "distributions_equal": true,
+      "supports_disjoint": false,
+      "assignments": 16807
+    }
+  ],
+  "total_assignments": 134456
+}

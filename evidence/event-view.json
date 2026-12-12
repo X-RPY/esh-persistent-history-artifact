@@ -1,0 +1,204 @@
+{
+  "scope": "synthetic local AEAD events, not production PSS or backup discovery",
+  "field": 7,
+  "secret": 4,
+  "coefficients": [
+    [
+      2,
+      3
+    ],
+    [
+      5,
+      1
+    ]
+  ],
+  "positive_trace_steps": 7,
+  "rejection_controls": [
+    "duplicate-event",
+    "invalid-coordinate",
+    "invalid-delta-epoch",
+    "unknown-kind",
+    "conflicting-key",
+    "changed-context",
+    "changed-record",
+    "wrong-key-transactional-rejection",
+    "event-record-label-collision"
+  ],
+  "ledger": [
+    {
+      "id": "s0",
+      "kind": "snapshot",
+      "context": {
+        "session": "trace-control",
+        "node": 0,
+        "epoch": 0,
+        "record_type": "share"
+      },
+      "record": "old-node0",
+      "ciphertext_sha256": "8133acd0f93dd0597f3884e3fcf57bf04fc48e78d36e1368f956a485154313d7",
+      "added_rows": [],
+      "row_count": 0,
+      "rank": 0,
+      "secret_recoverable": false,
+      "witness": null
+    },
+    {
+      "id": "k0",
+      "kind": "key",
+      "context": {
+        "session": "trace-control",
+        "node": 0,
+        "epoch": 0,
+        "record_type": "share"
+      },
+      "key_sha256": "bbd2bfb5526394b4ce180c1c3bb32c94a905bddd7fda4929a7b97a149c740b09",
+      "added_rows": [
+        [
+          "record",
+          "old-node0"
+        ]
+      ],
+      "row_count": 1,
+      "rank": 1,
+      "secret_recoverable": false,
+      "witness": null
+    },
+    {
+      "id": "s0-again",
+      "kind": "snapshot",
+      "context": {
+        "session": "trace-control",
+        "node": 0,
+        "epoch": 0,
+        "record_type": "share"
+      },
+      "record": "old-node0",
+      "ciphertext_sha256": "8133acd0f93dd0597f3884e3fcf57bf04fc48e78d36e1368f956a485154313d7",
+      "added_rows": [],
+      "row_count": 1,
+      "rank": 1,
+      "secret_recoverable": false,
+      "witness": null
+    },
+    {
+      "id": "old1",
+      "kind": "share",
+      "context": {
+        "session": "trace-control",
+        "node": 1,
+        "epoch": 0,
+        "record_type": "share"
+      },
+      "added_rows": [
+        [
+          "event",
+          "old1"
+        ]
+      ],
+      "row_count": 2,
+      "rank": 2,
+      "secret_recoverable": false,
+      "witness": null
+    },
+    {
+      "id": "k2",
+      "kind": "key",
+      "context": {
+        "session": "trace-control",
+        "node": 2,
+        "epoch": 1,
+        "record_type": "share"
+      },
+      "key_sha256": "65c938b69cb534c14c800387d5f728692148d45b036aeec6dc80211cf156ac52",
+      "added_rows": [],
+      "row_count": 2,
+      "rank": 2,
+      "secret_recoverable": false,
+      "witness": null
+    },
+    {
+      "id": "s2",
+      "kind": "snapshot",
+      "context": {
+        "session": "trace-control",
+        "node": 2,
+        "epoch": 1,
+        "record_type": "share"
+      },
+      "record": "new-node2",
+      "ciphertext_sha256": "8f19407b0e13830219e9c2f1f8c4cace3b42f8ac01b9b7d4e10d58429cc100f0",
+      "added_rows": [
+        [
+          "record",
+          "new-node2"
+        ]
+      ],
+      "row_count": 3,
+      "rank": 3,
+      "secret_recoverable": false,
+      "witness": null
+    },
+    {
+      "id": "delta2",
+      "kind": "delta",
+      "context": {
+        "session": "trace-control",
+        "node": 2,
+        "epoch": 0,
+        "record_type": "share"
+      },
+      "added_rows": [
+        [
+          "event",
+          "delta2"
+        ]
+      ],
+      "row_count": 4,
+      "rank": 4,
+      "secret_recoverable": true,
+      "witness": [
+        3,
+        4,
+        1,
+        6
+      ],
+      "reconstructed_secret": 4
+    }
+  ],
+  "matrix_rows": [
+    [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      4,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      3,
+      2
+    ],
+    [
+      0,
+      4,
+      5,
+      3,
+      2
+    ]
+  ],
+  "actual_values": [
+    2,
+    6,
+    0,
+    5
+  ]
+}

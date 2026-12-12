@@ -1,0 +1,145 @@
+\section{Explicit ESH composition with an active PSS simulator interface}
+\label{app:active-pss}
+
+This section constructs the ESH-side simulator for an actively secure PSS
+lower layer. The construction is complete for the interface below. It does
+not supply a new active PSS protocol or prove that COBRA, OADPSS, or the local
+prototype meets the interface.
+
+\paragraph{Active lower-layer interface}
+Fix a public operation schedule, target epochs $\mathcal E^\star$, and sets
+$A_e\subseteq[n]$ with $|A_e|\leq t$, all fixed before the challenge. A
+malicious PPT PSS adversary may choose messages, corruptions, complaints,
+retries, and recovery requests adaptively within this schedule. The active
+PSS interface returns an append-only view $T_b$ containing all public and
+adversarially visible protocol messages, the certified common sender set and
+commit digest for each accepted operation, and exactly the share values
+$s_{i,b}^{(e)}$ for identities $i\in A_e$ when those values are exposed by
+the lower-layer experiment. It may also return an abort/restart result. A
+restarted operation creates no ESH commit. Every accepted commit is bound to
+the session, epoch, common sender set, and digest by a public predicate
+$\mathsf{CertOK}(T,e)$.
+
+The lower-layer \emph{selective active-view advantage} is the maximum
+distinguishing advantage between the two joint distributions
+\[
+  (T_0,(s_{i,0}^{(e)})_{e\in\mathcal E^\star,i\in A_e})
+  \quad\text{and}\quad
+  (T_1,(s_{i,1}^{(e)})_{e\in\mathcal E^\star,i\in A_e}),
+\]
+including all adversarial messages, complaints, retry outcomes, and
+leakage. It is denoted $\Adv_{\Pi,A}^{\mathsf{act}}$. The protocol may be
+actively secure against Byzantine behavior. The definition requires its
+real/ideal proof to cover this complete joint view and to provide one
+online, challenge-independent simulator for the fixed corruption schedule.
+If a protocol only proves a real/ideal gap $\eta_b$ in each challenge world
+to the same ideal distribution, then
+$\Adv_{\Pi,A}^{\mathsf{act}}\leq\eta_0+\eta_1$.
+
+\paragraph{ESH wrapper interface}
+For each committed $(i,e)$, ESH creates one fixed-length share record
+$R_{i,e}=\mathsf{EncRec}(s_i^{(e)},\mathsf{sid},i,e,d_e)$ under an
+independent key $K_{i,e}$. Public record metadata, lengths, nonces, slot
+updates, receipts, errors, timing classes, and recovery outputs are either
+functions of $T_b$ and declared leakage that are identical in the two
+candidate executions, or are included in the selective active-view advantage.
+All key, corruption, snapshot, and recovery replies use the same append-only
+query schedule in both games. Each out-of-envelope ciphertext has an
+equal-length challenge-independent replacement payload, with matching public
+nonce and associated data in the two worlds. No wrapped or derived copy is
+outside the key-access policy. An online monitor rejects an envelope escape,
+invalid certificate, or forbidden stale commit before releasing the
+corresponding reply. Monitor replies and stop time are simulatable from the
+lower-layer view and common leakage. Additional public metadata must be a
+deterministic post-processing of the already visible transcript, ciphertexts,
+and common leakage, or be included in the lower-layer advantage. Let
+$\mathsf{Bad}_b$ contain every
+remaining departure from these conditions in world $b$.
+
+\begin{theorem}[Active PSS interface composition]
+\label{thm:active-pss-esh}
+Let $\Pi$ be any active PSS protocol satisfying the selective active-view
+interface above for a fixed schedule and predeclared envelopes $A_e$.
+Assume AEAD is multi-user, multi-message IND-CPA secure for the actual
+per-key query profile $\mathbf q$, nonces are valid, and the ESH wrapper,
+certificate predicate, and monitor satisfy the stated consistency and
+simulation conditions. Then for every PPT ESH-history distinguisher
+\[
+\begin{aligned}
+\Adv_{\mathsf{Hist}}^{\mathcal A}
+&\leq \Adv_{\Pi,A}^{\mathsf{act}}
+ +2\Adv_{\AEAD}^{\mathsf{MU\text{-}MM}}(\mathbf q,\lambda)\\
+&\quad+\Pr[\mathsf{Bad}_0]+\Pr[\mathsf{Bad}_1].
+\end{aligned}
+\]
+If the lower-layer term is supplied as two real/ideal gaps to one common
+ideal active view, it may be replaced by $\eta_0+\eta_1$. Integrity,
+forgery, nonce-collision, and retirement-contract terms not already included
+in $\mathsf{Bad}_b$ must be added once at their corresponding interface.
+\end{theorem}
+
+\begin{proof}
+We construct the wrapper simulator explicitly. It runs the active PSS
+simulator once on the fixed public schedule and obtains its append-only view
+$T$ and the permitted shares $s_i^{(e)}$ for $i\in A_e$. It copies public
+messages, malicious messages, complaints, retry/abort outcomes, and
+certificates from $T$, without modifying or deleting a prior reply. For each
+accepted record $(i,e)$ it performs the following steps.
+\begin{enumerate}
+\item It checks $\mathsf{CertOK}(T,e)$ before the ESH commit. A rejected or
+restarted operation changes no active slot and creates no committed ESH
+record.
+\item If $i\in A_e$, it encodes the share supplied by the PSS simulator and
+encrypts it using the node--epoch key and the public context. Any later
+permitted key disclosure therefore opens to the exact share in $T$.
+\item If $i\notin A_e$, the simulator used in the first ciphertext hybrid
+encrypts a fixed equal-length zero payload. It stores and reuses that same
+ciphertext for every later snapshot, backup, retry, and read of that record.
+The key-access monitor never releases its key outside the envelope.
+\item It derives receipts, slot metadata, stop replies, and other visible
+outputs from $T$ and the common leakage. The monitor rejects an envelope or
+certificate violation before the prohibited output and otherwise mirrors the
+declared state transition.
+\end{enumerate}
+This simulator is efficient, has no challenge-bit input, preserves repeated
+queries, and never rewrites an earlier answer. These properties follow from
+the lower-layer simulator and the wrapper-interface assumptions.
+
+For each world $b$, couple the real execution $R_b$ to its stopped execution
+$S_b$. They are identical until the first remaining bad event, so
+$|\Pr[\mathcal A(R_b)=1]-\Pr[\mathcal A(S_b)=1]|\leq\Pr[\mathsf{Bad}_b]$.
+This is an unconditional coupling over the full execution and does not
+condition on acceptance. Starting at $S_0$, form $H_1$ by replacing every
+out-of-envelope share ciphertext with the simulator's equal-length zero
+payload ciphertext at creation. The constructed simulator makes all later
+reads consistent with that ciphertext. One multi-user, multi-message AEAD
+term bounds this step. The in-envelope records remain encrypted under the
+actual shares supplied by the active PSS view.
+
+In $H_2$, switch the complete lower-layer joint view, including all active
+messages, complaint and retry outcomes, leakage, certificates, and permitted
+shares, from challenge world zero to challenge world one. This costs at most
+$\Adv_{\Pi,A}^{\mathsf{act}}$. The explicit wrapper simulator is applied to
+both views with common public metadata and query schedule. In $H_3$, restore
+the world-one out-of-envelope payloads at a second AEAD cost. Finally couple
+$S_1$ to $R_1$, paying $\Pr[\mathsf{Bad}_1]$. The triangle inequality gives
+the stated bound. If the PSS theorem instead compares each real view to one
+common ideal view with gaps $\eta_0$ and $\eta_1$, the lower-layer switch is
+bounded by their sum. No active protocol message is assumed honest in this
+argument; its adversarial behavior is covered by the lower-layer joint-view
+advantage.\qedhere
+\end{proof}
+
+\paragraph{What this theorem proves}
+The theorem supplies a complete ESH-side simulator and hybrid proof for an
+active PSS protocol that exports the specified selective active-view
+simulator. The lower-layer active-security proof remains a distinct premise.
+For COBRA, the paper's source audit identifies its simulator family and
+leakage model, but the required participant-set semantics after retries,
+certificate binding to ESH commits, metadata projection, and pre-output
+monitor/retirement coupling have not been derived from COBRA. Thus
+Theorem~\ref{thm:active-pss-esh} is a generic active-PSS composition theorem,
+not a claim that a concrete COBRA+ESH deployment or implementation has been
+fully instantiated. It also remains selective by epoch; adaptive
+ciphertext-first, later-key-release executions require the separate proof
+obligation in Appendix~\ref{app:adaptive-proof}.

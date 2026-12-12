@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-12T21:16:52+0800",
+  "python": "3.14.7",
+  "summary": {
+    "colocated_reconstructed": 4,
+    "separated_reconstructed": 0,
+    "shared_volume_reconstructed": 4,
+    "epochs_available_at_takeover": 4,
+    "separation_is_the_whole_difference": true
+  },
+  "layouts": [
+    {
+      "layout": "colocated",
+      "epochs": 8,
+      "node_count": 5,
+      "threshold": 2,
+      "takeover_epoch": 3,
+      "snapshots_taken": 4,
+      "elapsed_s": 0.417,
+      "separated": false,
+      "vault_entries_after_run": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "snapshot": {
+        "snapshots": 4,
+        "records_seen": 50,
+        "epochs_with_any_decryptable_share": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "epochs_reconstructed": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "decryptable_shares": 12,
+        "epochs_available_at_takeover": 4
+      },
+      "claims": {
+        "separated_bytes_absent_from_snapshot": false,
+        "physical_erasure": false,
+        "independent_physical_device": false
+      }
+    },
+    {
+      "layout": "separated",
+      "epochs": 8,
+      "node_count": 5,
+      "threshold": 2,
+      "takeover_epoch": 3,
+      "snapshots_taken": 4,
+      "elapsed_s": 0.384,
+      "separated": true,
+      "vault_entries_after_run": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "snapshot": {
+        "snapshots": 4,
+        "records_seen": 50,
+        "epochs_with_any_decryptable_share": [],
+        "epochs_reconstructed": [],
+        "decryptable_shares": 0,
+        "epochs_available_at_takeover": 4
+      },
+      "claims": {
+        "separated_bytes_absent_from_snapshot": true,
+        "physical_erasure": false,
+        "independent_physical_device": false
+      }
+    },
+    {
+      "layout": "separated-shared-volume",
+      "epochs": 8,
+      "node_count": 5,
+      "threshold": 2,
+      "takeover_epoch": 3,
+      "snapshots_taken": 4,
+      "elapsed_s": 0.428,
+      "separated": true,
+      "vault_entries_after_run": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "snapshot": {
+        "snapshots": 4,
+        "records_seen": 50,
+        "epochs_with_any_decryptable_share": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "epochs_reconstructed": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "decryptable_shares": 12,
+        "epochs_available_at_takeover": 4
+      },
+      "claims": {
+        "separated_bytes_absent_from_snapshot": false,
+        "physical_erasure": false,
+        "independent_physical_device": false
+      }
+    }
+  ],
+  "limitations": [
+    "The adversary is given one snapshot of the directories named by the layout; it never reads the live system.",
+    "Key deletion is a filesystem unlink; the run says nothing about flash remanence, journal retention, or copy-on-write snapshots.",
+    "A separated vault is a second directory on the same host, not a second physical device or a KMS/HSM.",
+    "No audit payload confidentiality is claimed; records carry a fixed field set."
+  ]
+}

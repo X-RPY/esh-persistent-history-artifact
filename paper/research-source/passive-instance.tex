@@ -1,0 +1,62 @@
+\section{An explicit passive share-interface instance}
+\label{app:passive-instance}
+This appendix gives a complete simulator for a restricted lower-layer interface,
+rather than assuming the ESH record simulator for COBRA. It uses a trusted
+private refresh service; it is not a distributed Byzantine-secure PSS
+implementation or a measurement of a deployed key service.
+
+Let $\mathbb F$ be a prime field with $|\mathbb F|>n$, and let
+$x_1,\ldots,x_n$ be distinct nonzero public coordinates. Initially sample
+$f_0(X)=s+\sum_{j=1}^t a_{0,j}X^j$ with independent uniform coefficients.
+The service samples an independent uniform zero-constant polynomial $g_e$
+and privately installs shares of $f_{e+1}=f_e+g_e$. Its coefficients,
+pointwise increments, and random tape are not part of the adversary's view.
+Before the challenge, fix sets $A_e$ of size at most $t$. The only secret
+leakage is $f_e(x_i)$ for $i\in A_e$; observations during a transition
+are charged to each actual old or new epoch represented in them.
+The record is a fixed-length share encoding with public context. No
+secret-dependent digest, recovery tape, refresh message, or additional
+private transcript is exposed. Metadata and the query schedule are public.
+An ideal key-access interface releases keys for $A_e$ and never releases
+target-epoch keys outside $A_e$, including through future snapshots or backups.
+Node--epoch keys are independent, and nonces do not repeat under a key.
+
+\begin{theorem}[Passive private-refresh share interface]
+For the interface above, two secrets with the same public schedule and
+record lengths induce completed-epoch history views with distinguishing
+advantage at most $2\Adv_{\AEAD}^{\mathrm{MU\text{-}MM}}(\mathbf q,\lambda)$.
+The underlying permitted share views have statistical distance zero.
+\end{theorem}
+\begin{proof}
+Write $a_e$ for the nonconstant coefficient vector and $b_e$ for that of
+$g_e$. The map $(a_0,b_0,\ldots,b_{E-2})\mapsto(a_0,\ldots,a_{E-1})$
+is bijective, with inverse $b_e=a_{e+1}-a_e$. Thus committed coefficient
+vectors are independent uniform elements of $\mathbb F^t$.
+For $k=|A_e|\le t$, the evaluation matrix $(x_i^j)_{i\in A_e,1\le j\le t}$
+has rank $k$: its first $k$ columns form a nonsingular Vandermonde matrix
+times a nonzero diagonal matrix. Hence the permitted evaluations are
+uniform on $\mathbb F^k$, independently of $s$. An explicit simulator
+samples those evaluations uniformly per epoch and caches repeat replies.
+It uses no challenge bit; independent sampling gives the exact joint view.
+
+Replace only out-of-set ciphertexts at creation with encryptions of
+equal-length zeros, and cache them for repeated snapshots. The key-access
+interface never reveals these keys, so this is a valid multi-user,
+multi-message AEAD hybrid. In-set ciphertexts encrypt the simulated
+shares and remain consistent with later permitted key reads. The resulting
+view is independent of the secret. Restore the out-of-set records in the
+other world at a second AEAD cost. The triangle inequality gives the bound.
+\end{proof}
+
+\paragraph{Why the interface restriction matters}
+The trusted key-access interface replaces a semantic retirement premise
+only in this restricted experiment; it does not instantiate that premise
+on a filesystem or KMS. Similarly, public refresh increments would break
+the claimed share-view distribution: $t$ old shares and one new share,
+together with its increment, yield $t+1$ shares of the old epoch.
+Corruption exposing refresh tapes therefore needs a richer lower-layer
+view and cannot be admitted merely by counting committed share holders.
+The exact finite-field checks and executable attack control accompanying
+this appendix test these algebraic steps, not cryptographic security by
+sampling. Unrestricted adaptive corruption and malicious refresh remain
+outside this instance.

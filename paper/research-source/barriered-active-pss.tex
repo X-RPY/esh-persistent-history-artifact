@@ -1,0 +1,214 @@
+\section{A named barriered active-channel PSS instance}
+\label{app:barriered}
+
+This section gives an end-to-end PSS theorem for a concrete protocol instance.
+The instance is deliberately narrower than a Byzantine-resilient distributed
+PSS: a trusted refresh authority samples the refresh randomness and maintains
+one append-only commit register. The network adversary is fully active, but
+node corruption is read-only and is allowed only at completed-epoch barriers.
+The theorem does not claim tolerance of Byzantine participants, authority
+compromise, corruption during refresh, or an asynchronous availability
+guarantee. These restrictions make the security statement complete and
+checkable rather than attributing an unproved simulator to a general PSS.
+
+\paragraph{Parameters and functionality}
+Let $\mathbb F$ be a finite field with $|\mathbb F|=q>n$, and choose distinct
+nonzero coordinates $x_1,\ldots,x_n$. The threshold is $t<n$. A setup service
+samples $a_{0,1},\ldots,a_{0,t}\leftarrow\mathbb F$ independently and
+uniformly and installs
+\[
+ f_0(X)=s+\sum_{j=1}^t a_{0,j}X^j,\qquad
+ s_i^{(0)}=f_0(x_i)
+\]
+at node $i$. The trusted refresh authority has a signing key and an
+append-only commit register. Every node and the authority use the ideal
+authenticated private-channel functionality $\mathcal F_{\mathrm{PAC}}$.
+It reveals fixed-length opaque packet tokens, independent of their plaintexts,
+and delivery outcomes to the network adversary, but not plaintexts or channel keys; it rejects unauthorized
+modification and stale context. Session, epoch, recipient, and message type
+are bound to each channel instance. The register has one linearizable decision
+per session and epoch.
+
+\paragraph{Protocol BAPSS}
+For each epoch $e$, the authority samples
+\[
+ g_e(X)=\sum_{j=1}^t b_{e,j}X^j,
+ \qquad b_{e,j}\leftarrow\mathbb F,
+\]
+independently of the complete prior state. It privately sends
+$\delta_{i,e}=g_e(x_i)$ to each node $i$, with authenticated context
+$(\mathsf{sid},e,e+1,i)$. Each node accepts only the next epoch, validates the
+message context, computes the candidate $s_i'=s_i^{(e)}+\delta_{i,e}$, and
+sends a private \textsf{READY} acknowledgment bound to the update digest.
+The authority commits only after receiving valid acknowledgments from the
+fixed committee $[n]$. It signs and appends
+\[
+ \mathsf{Cert}_{e+1}=\mathsf{Sign}_{sk}\bigl(\mathsf{sid},e,e+1,[n],
+       (d_{1,e},\ldots,d_{n,e})\bigr),
+\]
+where $d_{i,e}$ is the digest of node $i$'s authenticated update. A node
+activates its candidate only after reading this certificate from the common
+register and checking its signature, context, participant set, and its own
+update digest. The transition barrier reopens after every node has applied the
+same certificate and erased the candidate delta and ephemeral channel state.
+Before a certificate is appended, an abort discards all candidates and leaves
+the previous epoch active. If the network delays a message indefinitely, the
+barrier remains closed; the protocol promises safety, not liveness under
+unbounded delay.
+
+\paragraph{Adversary and completed-epoch history}
+The adversary is a PPT controller of all network scheduling. It may observe
+packet tokens, reorder, delay, drop, duplicate, and replay packets, and submit
+arbitrary packets. It may read the shares of adaptively selected nodes at
+stable epoch boundaries, subject to at most $t$ distinct nodes per epoch.
+Those reads do not grant persistent malicious control: read nodes are
+reconstituted before the next transition. The adversary cannot read the
+authority, interrupt an open transition by corruption, or obtain a transient
+refresh delta, channel key, or candidate state. It retains every response and
+may base later choices on the complete prior view. Public schedule, packet
+lengths, and termination/abort outputs are part of the view. These are the
+protocol's security conditions, not conclusions supplied by the experiment.
+
+\begin{lemma}[Epoch-polynomial independence]
+\label{lem:bapss-independence}
+For any finite number $E$ of completed epochs, the nonconstant coefficient
+vectors $a_0,\ldots,a_{E-1}\in\mathbb F^t$ of the polynomials
+$f_e(X)=s+\sum_j a_{e,j}X^j$ are independent uniform vectors, independent of
+$s$.
+\end{lemma}
+\begin{proof}
+Write $b_e=(b_{e,1},\ldots,b_{e,t})$. The transition rule gives
+$a_e=a_0+\sum_{r<e}b_r$. The linear map
+$(a_0,b_0,\ldots,b_{E-2})\mapsto(a_0,a_1,\ldots,a_{E-1})$ is bijective, with
+inverse $b_e=a_{e+1}-a_e$. A bijection maps the uniform distribution on
+$(\mathbb F^t)^E$ to itself. The secret is the constant coefficient and does
+not occur in this map.
+\end{proof}
+
+\begin{theorem}[BAPSS correctness and active-network safety]
+\label{thm:bapss-correctness}
+Assume $\mathcal F_{\mathrm{PAC}}$ and the append-only commit register satisfy
+their definitions above. In every completed epoch, all honest nodes hold
+$s_i^{(e)}=f_e(x_i)$ for one degree-at-most-$t$ polynomial $f_e$ with
+$f_e(0)=s$. An active network adversary can cause an abort or delay completion,
+but cannot cause an honest node to activate an unauthenticated, stale,
+misaddressed, or differently certified share. Any $t+1$ committed shares
+reconstruct $s$.
+\end{theorem}
+\begin{proof}
+At genesis, the invariant holds by construction. Suppose it holds at epoch
+$e$. The authority's privately generated updates are evaluations of one
+zero-constant polynomial $g_e$. PAC authentication and context binding ensure
+that a node either receives its designated $g_e(x_i)$ or rejects; the network
+cannot substitute another value, recipient, session, or epoch. A node keeps
+the old share active until it verifies a certificate that binds the complete
+fixed participant set and every update digest. The append-only register gives
+all honest nodes one commit decision. The barrier prevents an observer from
+reading a partly activated committee. Thus a completed transition installs
+$f_{e+1}=f_e+g_e$, preserving the constant $s$ and the degree bound. If any
+pre-commit check fails, candidates are discarded; if certificate delivery is
+delayed, the barrier does not reopen. This proves the invariant by induction.
+Polynomial interpolation from $t+1$ distinct points recovers $f_e(0)=s$.
+\end{proof}
+
+\begin{theorem}[BAPSS adaptive completed-epoch view simulation]
+\label{thm:bapss-view}
+For any two secrets $s_0,s_1\in\mathbb F$ and any active-network adversary
+obeying the epoch-boundary corruption bound, the complete views in the ideal
+PAC/register execution are identical. In particular,
+\[
+ \Adv_{\mathsf{BAPSS},\mathcal A}^{\mathsf{view}}(s_0,s_1)=0.
+\]
+The statement includes adaptive corruption choices, repeated reads, all public
+packet tokens, acknowledgments visible through PAC, commit certificates, and
+network-induced aborts.
+\end{theorem}
+\begin{proof}
+The simulator is online and challenge-independent. It samples the authority
+signing key pair as in setup, creates fixed-length opaque packet tokens for
+each scheduled PAC send, and uses the PAC/register interfaces to reproduce
+deliveries, rejections, retries, and certificates. For each epoch it caches
+one independent uniform field element per newly queried node and returns the
+cached value on repeated reads. It stops if the adversary exceeds $t$ distinct
+reads in that epoch. It never receives the challenge bit or secret.
+
+It remains to verify the share answers. Condition on the entire simulated
+prefix before epoch $e$'s boundary queries. By Lemma~\ref{lem:bapss-independence},
+$a_e$ is uniform and independent of all earlier epoch coefficient vectors.
+The current corruption set is selected from that prefix, so it is now fixed
+under the conditioning. For $k=|A_e|\le t$, the evaluation map on the first
+$k$ nonconstant monomials has matrix
+\[
+ V_{A_e}=(x_i^j)_{i\in A_e,1\le j\le k}.
+\]
+It is a Vandermonde matrix times the invertible diagonal
+$\operatorname{diag}(x_i)$, and hence has rank $k$. Therefore
+$V_{A_e}a_e+s\mathbf 1$ is uniform on $\mathbb F^k$ for every $s$.
+The simulator's independent uniform answers have exactly this conditional
+distribution. Induction over epochs proves equality of the entire adaptive
+view. PAC tokens and certificate statements depend on public context and
+independent refresh randomness but reveal no refresh plaintext; the active
+network's actions are functions of this same view. Thus they preserve the
+equality. No conditioning on successful completion is used, so selective
+aborts are included.
+\end{proof}
+
+\paragraph{Cryptographic channel instantiation}
+The theorem treats PAC and the commit register as explicit ideal components.
+For a cryptographic implementation, the required refinement statement is
+that the channel stack jointly realizes PAC for the fixed-length, per-session
+packet profile, with error $\eta_b$ in challenge world $b$. A sufficient
+implementation obligation includes authenticated key provisioning, fresh
+per-node/epoch channel keys and nonces, AEAD confidentiality and ciphertext
+integrity, authority-signature unforgeability, context/freshness checks, and
+erasure of transient channel state before boundary reads. If a concrete
+real/ideal proof establishes those conditions, Theorem~\ref{thm:bapss-view}
+gives a real-protocol view gap at most $\eta_0+\eta_1$ between the two secrets.
+The local AES-GCM/Ed25519 program below exercises these operations and active
+network cases; it does not itself prove the PAC realization, secure key
+provisioning, or memory erasure.
+
+\begin{corollary}[End-to-end BAPSS--ESH history privacy]
+\label{cor:bapss-esh}
+Fix before the history challenge one set $A_e\subseteq[n]$, $|A_e|\le t$, per
+target epoch. Run BAPSS with ideal PAC/register, seal each committed share in
+ESH, and release a node--epoch ESH key only for $i\in A_e$. Suppose ciphertext
+lengths and public metadata are secret-independent; the ESH pre-output monitor,
+certificate checks, nonce profile, and key-retirement contract satisfy the
+conditions of Theorem~\ref{thm:active-pss-esh}; and the actual share-bearing
+records have query profile $\mathbf q$. Then
+\[
+ \Adv_{\mathsf{Hist},\mathcal A}
+ \le 2\Adv_{\AEAD}^{\mathsf{MU\text{-}MM}}(\mathbf q,\lambda)
+      +\Pr[\mathsf{Bad}_0]+\Pr[\mathsf{Bad}_1].
+\]
+If the real BAPSS channel/register implementation has per-world gaps
+$\eta_0,\eta_1$ to the same ideal execution, add $\eta_0+\eta_1$ to the
+right-hand side. This is an end-to-end theorem for BAPSS under the stated
+authority, barrier, channel, and retirement assumptions. It is not a theorem
+for a distributed Byzantine-secure PSS such as COBRA.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:bapss-view} supplies one challenge-independent simulator for
+the complete lower-layer active view, including all permitted share answers,
+packet tokens, certificates, and retries, with zero ideal-world advantage.
+If channels are implemented computationally, the assumed two real/ideal gaps
+bound the whole-view switch by $\eta_0+\eta_1$. Apply
+Theorem~\ref{thm:active-pss-esh}: the two outside-envelope ciphertext hybrids
+cost two multi-user AEAD terms, and coupling the real executions to the
+pre-output-monitor executions costs the two world-specific bad-event
+probabilities. The proof is unconditional over each execution and never edits
+an earlier network or storage reply.
+\end{proof}
+
+\paragraph{What is and is not instantiated}
+BAPSS instantiates the lower-layer whole-view simulator and the PSS share
+refresh rule under a trusted authority, ideal confidential authenticated
+channels, an all-node barrier, and read-only epoch-boundary corruption. ESH
+still requires its separately stated retirement, metadata, certificate, and
+pre-output-monitor contracts. The theorem does not establish toleration of
+actively malicious shareholders, corruption during a refresh window,
+authority compromise, a decentralized consensus implementation, physical
+key erasure, or unrestricted adaptive post-ciphertext key release. These are
+outside this named instance rather than hidden inside a generic PSS premise.
+

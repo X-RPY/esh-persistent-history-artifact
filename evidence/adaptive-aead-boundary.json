@@ -1,0 +1,13 @@
+{
+  "scope": "deterministic cryptographic consistency counterexample to naive creation-time replacement when a legal key arrives later; not an impossibility result for every adaptive construction",
+  "ciphertext_first_then_key": true,
+  "real_pair_opens": true,
+  "real_plaintext_matches_challenge": true,
+  "replacement_plaintext_matches_either_candidate": false,
+  "distinguisher": "choose two equal-length candidate payloads, then decrypt using the later disclosed key and compare with both candidates",
+  "plaintext_length": 23,
+  "nonce_bytes": 12,
+  "real_ciphertext_sha256": "c45099e52927ee578068a824b07e6fa9395bbbe40e58d5dc2edcf026ca3a6643",
+  "replacement_ciphertext_sha256": "53fb9bcf6d2ecb8af7dd5590d602438c6187b22b0bffd291471d6b1cbd7f3234",
+  "conclusion": "The creation-time replacement hybrid fails when it replaces a ciphertext before learning that its key will later be legally disclosed. This does not rule out other adaptive proofs or systems that forbid the later key release."
+}

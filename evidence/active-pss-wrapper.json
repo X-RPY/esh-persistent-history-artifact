@@ -1,0 +1,12 @@
+{
+  "scope": "active-PSS wrapper simulator given lower-layer joint-view samples; does not prove a protocol supplies this simulator",
+  "records": 10,
+  "target_epochs": 2,
+  "permitted_share_records": 3,
+  "out_of_envelope_records": 7,
+  "out_of_envelope_ciphertexts_identical_across_worlds": true,
+  "authorized_ciphertexts_open_to_lower_layer_shares": true,
+  "malicious_transcript_and_retry_outcome_preserved": true,
+  "invalid_commit_rejected_before_wrapper_output": true,
+  "simulator_receives_no_challenge_bit": true
+}

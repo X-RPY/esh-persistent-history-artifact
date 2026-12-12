@@ -1,0 +1,47 @@
+{
+  "purpose": "same-contract ciphertext equivalence control",
+  "scope": "local AEAD/serialization; no KMS, distributed PSS, storage durability or latency comparison",
+  "payload_bytes": 32,
+  "cases": [
+    {
+      "n": 5,
+      "epochs": 8,
+      "records": 40,
+      "paired_equal": 40,
+      "permitted_decryptions": 40,
+      "wrong_key_rejections": 40,
+      "bytes_per_policy": 7600,
+      "byte_difference": 0
+    },
+    {
+      "n": 20,
+      "epochs": 8,
+      "records": 160,
+      "paired_equal": 160,
+      "permitted_decryptions": 160,
+      "wrong_key_rejections": 160,
+      "bytes_per_policy": 30480,
+      "byte_difference": 0
+    },
+    {
+      "n": 5,
+      "epochs": 1000,
+      "records": 5000,
+      "paired_equal": 5000,
+      "permitted_decryptions": 5000,
+      "wrong_key_rejections": 5000,
+      "bytes_per_policy": 959450,
+      "byte_difference": 0
+    },
+    {
+      "n": 20,
+      "epochs": 1000,
+      "records": 20000,
+      "paired_equal": 20000,
+      "permitted_decryptions": 20000,
+      "wrong_key_rejections": 20000,
+      "bytes_per_policy": 3847800,
+      "byte_difference": 0
+    }
+  ]
+}

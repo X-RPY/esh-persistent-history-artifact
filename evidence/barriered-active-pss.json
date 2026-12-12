@@ -1,0 +1,80 @@
+{
+  "protocol": "Barriered authenticated-channel Shamir PSS (BAPSS)",
+  "model": "trusted refresh authority; private authenticated channels; active network; epoch-boundary read-only mobile corruption",
+  "cryptography_executed": [
+    "AES-256-GCM",
+    "Ed25519",
+    "HMAC-SHA-256"
+  ],
+  "network_controls": {
+    "valid_refresh": true,
+    "reordering_accepted": true,
+    "ciphertext_tamper_rejected": true,
+    "signature_tamper_rejected": true,
+    "misroute_rejected": true,
+    "duplicate_update_rejected": true,
+    "stale_epoch_replay_rejected": true,
+    "partial_prepare_then_drop_aborts_all": true
+  },
+  "protocol_epochs": 8,
+  "protocol_epoch_details": [
+    {
+      "epoch": 1,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 2,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 3,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 4,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 5,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 6,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 7,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    },
+    {
+      "epoch": 8,
+      "all_10_threshold_subsets_reconstruct": true,
+      "all_nodes_and_local_manifests_agree": true,
+      "previous_local_epoch_keys_absent": true
+    }
+  ],
+  "threshold_subsets_per_epoch": 10,
+  "exact_adaptive_share_distribution": {
+    "field": 7,
+    "adaptive_sets": 10,
+    "assignments_per_secret": 2401,
+    "secret_values": 7,
+    "view_distribution_equal": true,
+    "enumerated_assignments": 16807
+  },
+  "scope": "protocol/component test evidence; no security claim inferred from tests, and no Byzantine-party tolerance or distributed agreement claim"
+}

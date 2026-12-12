@@ -1,0 +1,12 @@
+{
+  "homogeneous_residue_cases": 308,
+  "two_world_coupling_cases": 121,
+  "example": {
+    "n": 15,
+    "t": 7,
+    "exposed": 0,
+    "residue_marginal": "1/100",
+    "dependence_free_bound": "3/160",
+    "independent_tail": 6.045248493209706e-13
+  }
+}

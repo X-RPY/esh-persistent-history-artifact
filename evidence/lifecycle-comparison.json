@@ -1,0 +1,96 @@
+{
+  "scope": "one shared local commit/recovery run and byte-identical keys, ciphertexts, certificates, snapshots and key-availability trace, analyzed under two accounting labels; not independent implementations or deployment evidence",
+  "baseline": {
+    "n": 5,
+    "threshold": 2,
+    "epochs": 8,
+    "snapshots": 20,
+    "snapshot_key_ciphertext_pairs": 20,
+    "persistent_bytes": 19221,
+    "commit_receipts": 40,
+    "all_receipts_epoch_bound": true,
+    "decryptable_node_sets": {
+      "0": [
+        0,
+        2,
+        4
+      ],
+      "2": [
+        1,
+        2
+      ],
+      "4": [
+        0,
+        2,
+        4
+      ],
+      "6": [
+        1,
+        2
+      ]
+    },
+    "reconstructed_epochs": [
+      0,
+      4
+    ],
+    "threshold_crossed_epochs": [
+      0,
+      4
+    ],
+    "ciphertext_aead": "AES-256-GCM",
+    "deterministic_trace": true,
+    "policy": "key-only",
+    "ledger_materialized": false
+  },
+  "esh": {
+    "n": 5,
+    "threshold": 2,
+    "epochs": 8,
+    "snapshots": 20,
+    "snapshot_key_ciphertext_pairs": 20,
+    "persistent_bytes": 19221,
+    "commit_receipts": 40,
+    "all_receipts_epoch_bound": true,
+    "decryptable_node_sets": {
+      "0": [
+        0,
+        2,
+        4
+      ],
+      "2": [
+        1,
+        2
+      ],
+      "4": [
+        0,
+        2,
+        4
+      ],
+      "6": [
+        1,
+        2
+      ]
+    },
+    "reconstructed_epochs": [
+      0,
+      4
+    ],
+    "threshold_crossed_epochs": [
+      0,
+      4
+    ],
+    "ciphertext_aead": "AES-256-GCM",
+    "deterministic_trace": true,
+    "policy": "esh-accounted",
+    "ledger_materialized": true
+  },
+  "paired_equalities": [
+    "persistent bytes",
+    "snapshot/key pairs",
+    "decryptable node sets",
+    "threshold-crossing epochs"
+  ],
+  "shared_trace_sha256": "53fa78429a521705bf22937f16f8ce1d83a9d106162706bb8f792c04ceb8ad90",
+  "conclusion": "This control finds no confidentiality separation under equal key access. ESH contributes explicit epoch-indexed exposure classification, not stronger encryption.",
+  "source_sha256": "ae58e3f382ee07e886aa063797793d38c6305fcf811cc2456bf4657869e7d9bf"
+}

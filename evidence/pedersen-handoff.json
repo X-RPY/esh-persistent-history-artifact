@@ -1,0 +1,18 @@
+{
+  "protocol": "distributed Pedersen handoff with unanimous READY/abort",
+  "parameters": {
+    "p": 23,
+    "q": 11,
+    "n": 7,
+    "t": 2
+  },
+  "all_honest_commit_and_opening_checks": true,
+  "threshold_subsets_counted": 35,
+  "tampered_private_opening_aborts": true,
+  "explicit_complaint_aborts": true,
+  "missing_sender_aborts": true,
+  "wrong_anchor_aborts": true,
+  "corrupt_receiver_omission_cases": 7,
+  "known_discrete_log_negative_control_changes_constant": true,
+  "scope": "functional commitment and abort controls; not a proof of broadcast, channels, erasure, or Byzantine liveness"
+}
