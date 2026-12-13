@@ -81,10 +81,9 @@ implementation accepts a changed constant when Pedersen binding is absent; it
 does not measure production security.
 
 The USENIX-format source was regenerated from the research manuscript and
-compiled into a new 31-page PDF at
-`results/build-usenix-20261212-activepss1/ESH_USENIX2027.pdf`. The previous
-duplicate appendix inclusion and unresolved `app:bapss` reference were removed.
-The current build has no undefined or multiply-defined references. It retains
+compiled into the included 31-page PDF at
+`paper/ESH_USENIX2027.pdf`. The current
+build has no undefined or multiply-defined references. It retains
 font-shape substitutions and underfull-box warnings, which need visual page
 review before treating the PDF as a finished submission artifact.
 
