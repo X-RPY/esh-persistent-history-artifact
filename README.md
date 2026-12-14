@@ -1,8 +1,9 @@
 # ESH local research replay
 
 This package contains the locally runnable subset described in the research
-revision. The manuscript and proofs are included for technical review. No
-reviewer-accessible anonymous repository URL has been created for this draft.
+revision. The manuscript and proofs are included for technical review. The
+reviewer-accessible anonymous artifact is available at
+https://anonymous.4open.science/r/esh-persistent-history-artifact-F988/.
 The package does not contain a deployed distributed communication service, a
 cloud snapshot campaign, or the full historical network archive. The
 cryptographic-channel and consistent-broadcast functionalities used by the
