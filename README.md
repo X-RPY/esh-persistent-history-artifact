@@ -98,8 +98,9 @@ individual semantic checker logs. Installation is not performed by the runner.
 - `paper/ESH_USENIX2027.pdf` and the adjacent `usenix-source/` and
   `research-source/` directories: current 31-page USENIX-style research draft,
   editable TeX sources and included proof appendices. The PDF is a research
-  build, not a submitted or accepted version. The manuscript states that an
-  anonymous reviewer repository is not yet available.
+  build, not a submitted or accepted version. The reviewer-accessible anonymous
+  artifact is available at
+  https://anonymous.4open.science/r/esh-persistent-history-artifact-F988/.
 - `proof/active-pss-interface.tex`: standalone statement and proof of the
   active-PSS interface composition theorem included in the research manuscript.
   It assumes a selective lower-layer active simulator and explicit monitor/key
@@ -151,4 +152,5 @@ D. Patel, and A. M. Brueckner, “Scientific Agent Skills: A Library of
 Procedural Knowledge for Research Agents,” arXiv:2609.00065 (2026),
 https://doi.org/10.48550/arXiv.2609.00065. This citation describes workflow
 guidance and is not evidence for the ESH security claims.
+
 

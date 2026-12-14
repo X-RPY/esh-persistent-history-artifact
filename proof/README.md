@@ -87,11 +87,12 @@ build has no undefined or multiply-defined references. It retains
 font-shape substitutions and underfull-box warnings, which need visual page
 review before treating the PDF as a finished submission artifact.
 
-No anonymous repository was published. The anonymous hosting API returned
-HTTP 401 without an authenticated account, and a local GitHub CLI identity is
-not an anonymous artifact credential. No repository URL has been added to the
-paper. The new run and generated PDF are build/research records, not evidence
-that a deployed distributed broadcast or private-link layer was implemented.
+The reviewer-accessible anonymous artifact is available at
+https://anonymous.4open.science/r/esh-persistent-history-artifact-F988/. It
+mirrors the verified source snapshot and is kept separate from the private
+source repository. The new run and generated PDF are build/research records,
+not evidence that a deployed distributed broadcast or private-link layer was
+implemented.
 
 The theorem is selective: exposure envelopes are fixed before challenge
 observations. The separate delayed-key control shows that the current
@@ -114,3 +115,4 @@ ideal view, the lower-layer term is at most `eta_0 + eta_1`. Any monitor,
 retirement, certificate, nonce-collision, or forgery loss not already included
 in the bad events or lower-layer term must be added at its corresponding
 interface.
+
