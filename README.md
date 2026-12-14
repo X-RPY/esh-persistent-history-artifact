@@ -151,3 +151,4 @@ D. Patel, and A. M. Brueckner, “Scientific Agent Skills: A Library of
 Procedural Knowledge for Research Agents,” arXiv:2609.00065 (2026),
 https://doi.org/10.48550/arXiv.2609.00065. This citation describes workflow
 guidance and is not evidence for the ESH security claims.
+
