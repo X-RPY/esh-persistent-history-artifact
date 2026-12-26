@@ -37,6 +37,8 @@ def main():
         ('exposure-bounds', ['-B', str(ROOT/'tests/check_exposure_bounds.py'), str(out/'exposure-bounds.json')]),
         ('security-model-semantics', ['-B', str(ROOT/'tests/check_security_model_semantics.py')]),
         ('concrete-interfaces', ['-B', str(ROOT/'tests/check_concrete_interfaces.py'), str(out/'concrete-interfaces.json')]),
+        ('external-contracts', ['-B', str(ROOT/'tests/check_external_contracts.py'), str(out/'external-contracts.json')]),
+        ('declared-key-inventory', ['-B', str(ROOT/'tests/check_declared_key_inventory.py'), str(out/'declared-key-inventory.json')]),
         ('exact-campaign', ['-B', str(ROOT/'tests/check_campaign_probability.py'), str(out/'exact-campaign.json')]),
         ('fault-matrix-summary', ['-B', str(ROOT/'tests/check_fault_matrix_summary.py')]),
         ('same-contract', ['-B', str(ROOT/'tests/check_same_contract.py'), str(out/'same-contract')]),
