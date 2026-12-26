@@ -1,0 +1,644 @@
+{
+  "engine": "3.50.4",
+  "unit": "paired backup job",
+  "rows": [
+    {
+      "job": 0,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 0,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 1,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 1,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 2,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 2,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 3,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 3,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 4,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 4,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 5,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 5,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 6,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 6,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 7,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 7,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 8,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 8,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 9,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 9,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 10,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 10,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 11,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 11,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 12,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 12,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 13,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 13,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 14,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 14,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 15,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 15,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 16,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 16,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 17,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 17,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 18,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 18,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 19,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 19,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 20,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 20,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 21,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 21,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 22,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 22,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 23,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 23,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 24,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 24,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 25,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 25,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 26,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 26,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 27,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 27,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 28,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 28,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 29,
+      "catalog": [
+        "after"
+      ],
+      "readable": 0,
+      "recovered": false,
+      "exported": true,
+      "fixed_ciphertexts_verified": true
+    },
+    {
+      "job": 29,
+      "catalog": [
+        "after",
+        "before"
+      ],
+      "readable": 5,
+      "recovered": true,
+      "exported": false,
+      "fixed_ciphertexts_verified": true
+    }
+  ],
+  "threshold_control": {
+    "individual_pair_exported": true,
+    "individual_third_exported": true,
+    "two_distinct_nodes_exported": true,
+    "exported_db_readable_nodes": 2,
+    "cumulative_three_distinct_nodes_blocked": true,
+    "three_distinct_nodes_blocked": true
+  }
+}

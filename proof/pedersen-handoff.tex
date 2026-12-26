@@ -14,15 +14,7 @@ are fresh. A trusted genesis dealer privately distributes evaluations of
 $F_0,R_0$ of degree at most $t$, where $F_0(0)=s$, and all remaining
 coefficients, including $R_0(0)$, are independently uniform. The public board
 holds their coefficient commitments. The dealer erases its tape.
-At the start of each epoch, after the public prefix and before any corruption
-reply for that epoch, the adversary chooses up to $t$ identities $A_e$.
-Treat all of them as corrupt from first participation through departure,
-including during handoff. They may collaborate, retain their entire state, rush, omit,
-equivocate on private links, and choose messages as functions of their view.
-Later reads of departed honest members reveal only ESH ciphertexts and public
-state. Repeated attempts use fresh randomness and the same corruption sets
-until an epoch commits; the next epoch's set may be chosen from the resulting
-public prefix.
+The adversary designates $A_0$ before any private genesis share or tape is disclosed. Immediately before the first handoff that creates an incoming committee $e+1$, it designates up to $t$ incoming identities $A_{e+1}$ from the prefix accumulated so far. This choice precedes all messages of that handoff. The adversary controls those identities from first participation through departure, including both their incoming and outgoing handoffs. It may retain the states and tapes of its designated parties, rush, omit messages and equivocate on private links. Retries keep both committees and both corruption sets fixed and use fresh honest handoff randomness. After departure the ordinary storage of a previously honest member exposes the ESH ciphertexts and public state allowed by the experiment. For the selective history corollary the envelopes for all epochs are fixed before the history challenge.
 The network supplies synchronous authenticated private links and authenticated
 consistent broadcast with omission deadlines, with disjoint namespaces for
 session, epoch, dealer, recipient, and attempt. Honest parties erase transient
@@ -53,6 +45,13 @@ row is $B'_j=\prod_i D_{ij}^{\lambda_i}$. Concurrent attempts and forks are
 excluded by the sequential board schedule. No public commitment hashes a
 private message or an unblinded share.
 
+\paragraph{A Pedersen handoff through one abort and one commit}
+Take two disjoint seven-member committees, $t=2$, with predeclared envelopes $A_e=\{O_1,O_2\}$ and $A_{e+1}=\{N_1,N_2\}$. Let $N_1$ follow the protocol and $N_2$ issue one complaint. In attempt 1, each old dealer broadcasts its coefficient commitments and privately sends each receiver its addressed opening. The common complaint causes an abort. The retained view includes public headers, READY or complaint bits, delivery outcomes and permitted private state, including openings already seen at designated receivers. The simulator retains this prefix. Epoch $e$ remains active, honest candidates are discarded, and this attempt produces zero committed successor records.
+
+Attempt 2 uses fresh dealer randomness, the same parent and the same envelopes. All receivers now announce READY for the common header. The certificate is the authenticated board decision bound to the session, parent epoch and digest, successor epoch, attempt 2, both rosters, ordered headers and decisions. Each honest receiver can compute its candidate from verified openings before READY. Once the certificate is accepted, the designated receiver $N_1$'s weighted sum $s_{N_1}^{(e+1)}=\sum_i\lambda_i U_i(1)$ is privately available to the wrapper for its first committed seal. The simulator computes that sum from the preserved attempt-2 incoming openings. The attempt-1 openings remain only in the retained abort prefix and are not reused as attempt-2 inputs. The proof's translation vanishes at designated receiver coordinates on each attempt, preserving those openings under either secret. An adversarial receiver controls its own record. Later authorized reads of an honest record use the cached ciphertext and matching key.
+
+Private links, a common broadcast outcome, and deadlines are communication premises. The commitment checks and interpolation give committed correctness under binding. The selective coupling supplies the early joint share view.
+
 \begin{theorem}[Committed correctness and selective history privacy]
 \label{thm:distributed-handoff}
 In the channel, broadcast and erasure model above, honest members agree on
@@ -61,8 +60,8 @@ of a PPT solver for the configured group. Except with probability at most
 $\Adv_{\mathrm{DLog}}$, every committed honest share lies on one degree-at-most-$t$
 polynomial with constant $s$. A reconstruction requester collecting the
 committee's authenticated replies by deadline can correct $t$ Byzantine
-positions (including omissions). All-honest rounds complete. Byzantine
-parties can veto a handoff. The complete lower-layer adversarial view is
+positions (including omissions). All-honest rounds with timely delivery complete. Byzantine
+parties can veto a handoff. Before any public reconstruction output, the complete lower-layer adversarial view is
 perfectly simulatable for the epoch-by-epoch corruption sequence chosen from
 the common visible prefix. For the ESH corollary below, additionally fix the
 exposure envelopes before the history challenge. With independent ESH keys,
@@ -125,6 +124,8 @@ executes the complete protocol on secret zero with the real adversary.
 It does not need $\alpha$: the unknown logarithm is used only to establish
 equality of distributions. Thus the simulator supplies the joint permitted
 openings and public transcript, including all intermediate adversarial views.
+
+For the selective ESH experiment, designate the envelope identities from first participation. The simulation may run them honestly until an adversarial action is requested. For an honest member in the designated set, the private sealing-time port gets its share at commit. The translations above vanish at every designated coordinate, hence preserve these additional early outputs. The external corruption and key interfaces still disclose only their permitted replies. Byzantine-controlled records and choices are supplied by the adversary itself.
 
 Finally replace out-of-envelope honest share records by equal-length zeros
 at creation. Generate their independently keyed ciphertexts through one

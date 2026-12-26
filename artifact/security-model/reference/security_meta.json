@@ -1,0 +1,13 @@
+{
+  "base_seed": 20260819,
+  "elapsed_seconds": 11.179362200000469,
+  "engine": "numpy-batched",
+  "epoch_statistic_definitions": {
+    "median_first_compromise_discovery_epoch": "attack epoch when the simulator first observes any compromised target epoch",
+    "median_first_compromised_target_epoch": "smallest reconstructible target epoch at the first discovery"
+  },
+  "source_sha256": "043f41b6e619bcdf672024abb6e7732c363ff91b8e8bd5f104cbecca0e8ff7db",
+  "schema_version": 4,
+  "success_definition": "同一已完成时代至少 t+1 个不同节点份额",
+  "trials_per_configuration": 10000
+}

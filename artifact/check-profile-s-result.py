@@ -23,11 +23,16 @@ def main() -> int:
         "separated_reconstructed": 0,
         "shared_volume_reconstructed": 4,
         "epochs_available_at_takeover": 4,
-        "separation_is_the_whole_difference": True,
+        "takeover_inclusive": True,
     }:
         raise SystemExit("summary differs from the expected structural outcomes")
+    assert sorted(v["layout"] for v in data["layouts"]) == sorted(expected)
     for layout in data["layouts"]:
         name = layout["layout"]
+        assert layout["takeover_epoch"] == 3
+        assert layout["snapshots_taken"] == layout["snapshot"]["snapshots"] == 4
+        assert layout["snapshot"]["known_answer_subsets"] == 10 * len(expected[name])
+        assert layout["snapshot"]["decryptable_shares"] == 5 * len(expected[name])
         assert layout["epochs"] == 8
         assert layout["node_count"] == 5
         assert layout["threshold"] == 2
@@ -35,7 +40,7 @@ def main() -> int:
         assert layout["claims"]["physical_erasure"] is False
         assert layout["claims"]["independent_physical_device"] is False
     assert len(data["layouts"]) == 3
-    print("PASS: all three layout outcomes and scope flags match")
+    print("PASS: three copy policies, four copies each, and all 80 available quorum answers match")
     return 0
 
 

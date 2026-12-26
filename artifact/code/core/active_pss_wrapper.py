@@ -35,7 +35,7 @@ def _aad(session, node, epoch, commit_digest):
 
 
 def simulate_esh_wrapper(lower_view: ActivePSSView, envelopes: dict[int, set[int]],
-                         certificate_verifier, *, record_length=32,
+                         certificate_verifier, *, threshold, record_length=32,
                          key_source=secrets.token_bytes,
                          nonce_source=secrets.token_bytes):
     """Simulate ESH given a challenge-independent active-PSS view.
@@ -49,9 +49,20 @@ def simulate_esh_wrapper(lower_view: ActivePSSView, envelopes: dict[int, set[int
         raise TypeError('certificate_verifier must be callable')
     if type(record_length) is not int or record_length <= 0:
         raise ValueError('record_length must be a positive integer')
+    if type(lower_view.node_count) is not int or lower_view.node_count < 1:
+        raise ValueError('node_count must be a positive integer')
+    if type(threshold) is not int or not 0 <= threshold < lower_view.node_count:
+        raise ValueError('invalid corruption threshold')
+    epochs = lower_view.epochs
+    if any(type(epoch) is not int or epoch < 0 for epoch in epochs):
+        raise ValueError('invalid epoch identifier')
+    if any(later <= earlier for earlier, later in zip(epochs, epochs[1:])):
+        raise ValueError('target epochs must be strictly increasing')
+    if any(len(nodes) > threshold for nodes in envelopes.values()):
+        raise ValueError('envelope exceeds the corruption threshold')
     if set(envelopes) != set(lower_view.epochs):
         raise ValueError('one predeclared envelope is required per target epoch')
-    if any(not 0 <= node < lower_view.node_count
+    if any(type(node) is not int or not 0 <= node < lower_view.node_count
            for nodes in envelopes.values() for node in nodes):
         raise ValueError('envelope contains an invalid node')
     required = {(epoch, node) for epoch, nodes in envelopes.items() for node in nodes}
@@ -63,6 +74,8 @@ def simulate_esh_wrapper(lower_view: ActivePSSView, envelopes: dict[int, set[int
     commits = {commit['epoch']: commit for commit in lower_view.commits}
     if len(commits) != len(lower_view.commits):
         raise ValueError('duplicate commit epoch')
+    if set(commits) != set(epochs):
+        raise ValueError('commit set must match the declared target epochs')
     records = []
     key_replies = {}
     receipts = []

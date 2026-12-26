@@ -18,19 +18,30 @@ def check_sharpness():
     cases = 0
     for nodes in range(1, 8):
         for threshold in range(1, nodes+1):
-            subsets = list(itertools.combinations(range(nodes), threshold))
             for numerator in range(11):
                 p = Fraction(numerator, 10)
                 event_mass = min(Fraction(1), nodes*p/threshold)
-                subset_mass = event_mass/len(subsets)
-                masses = [Fraction(0)] * nodes
-                total = 1-event_mass
-                for subset in subsets:
-                    total += subset_mass
-                    for i in subset:
-                        masses[i] += subset_mass
-                assert total == 1 and all(mass <= p for mass in masses)
-                assert sum(masses) == threshold*event_mass
+                mean = nodes*p
+                if mean <= threshold:
+                    size_law = [(0, 1-event_mass), (threshold, event_mass)]
+                else:
+                    low = int(mean)
+                    fraction = mean-low
+                    size_law = [(low, 1-fraction)]
+                    if fraction:
+                        size_law.append((low+1, fraction))
+                marginals = [Fraction(0)] * nodes
+                total = crossing = Fraction(0)
+                for size, weight in size_law:
+                    mass = weight / comb(nodes, size)
+                    for subset in itertools.combinations(range(nodes), size):
+                        total += mass
+                        if size >= threshold:
+                            crossing += mass
+                        for i in subset:
+                            marginals[i] += mass
+                assert total == 1 and all(marginal == p for marginal in marginals)
+                assert crossing == event_mass
                 assert independent_tail(nodes, threshold, p) <= event_mass
                 cases += 1
     return cases

@@ -1,0 +1,62 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{007C78}
+\definecolor{orange}{HTML}{C77900}
+\definecolor{red}{HTML}{B33A2B}
+\definecolor{gray}{HTML}{66727F}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\sffamily,
+  state/.style={draw=navy,fill=white,rounded corners=1pt,align=center,
+    text width=2.28cm,minimum height=1.05cm,font=\scriptsize,inner sep=3pt},
+  panel/.style={draw=gray!70,fill=gray!3,rounded corners=1pt,
+    text width=4.75cm,minimum height=2.10cm,align=left,font=\scriptsize,inner sep=5pt}]
+  % Five-stage lifecycle.
+  \draw[orange,dashed,line width=.7pt] (3.15,6.42)--(11.45,6.42);
+  \draw[orange,line width=.55pt] (3.15,6.33)--(3.15,6.51);
+  \draw[orange,line width=.55pt] (11.45,6.33)--(11.45,6.51);
+  \node[font=\small\bfseries,text=orange,fill=white,inner sep=2pt] at (7.30,6.60)
+    {Transition window: both $\mathcal X_e$ and $\mathcal X_{e+1}$ may grow};
+
+  \node[state,draw=navy] (open) at (1.55,5.30)
+    {OPEN $e$\\active share\\$K_i^e$};
+  \node[state,draw=teal] (prepare) at (4.65,5.30)
+    {PREPARE $e{+}1$\\candidate share\\candidate key};
+  \node[state,draw=teal] (commit) at (7.75,5.30)
+    {COMMIT $e{+}1$\\complete slot\\then pointer};
+  \node[state,draw=orange] (erase) at (10.85,5.30)
+    {ERASE $e$\\retire old share\\and $K_i^e$};
+  \node[state,draw=teal] (closed) at (14.05,5.30)
+    {CLOSED $e$\\$C_i^e$ may remain};
+  \foreach \a/\b in {open/prepare,prepare/commit,commit/erase,erase/closed}
+    \draw[->,navy,line width=.75pt] (\a.east)--(\b.west);
+
+  % Three independent panels avoid crossing arrows and text.
+  \node[anchor=west,font=\small\bfseries,text=navy,fill=white,inner sep=1pt] at (.38,4.30)
+    {Commit order};
+  \node[panel] at (2.78,2.82) {
+    1. Seal the old history record.\\
+    2. Write candidate epoch, share, key handle and digest to the inactive slot.\\
+    3. Persist and validate the slot and certificate.\\
+    4. Advance the commit sequence or active pointer; then retire old state.};
+
+  \node[anchor=west,font=\small\bfseries,text=navy,fill=white,inner sep=1pt] at (6.12,4.30)
+    {Crash recovery};
+  \node[panel] at (8.52,2.82) {
+    Before a valid marker: select the last authenticated complete slot $e$.\\
+    After a valid marker: select $e{+}1$ and resume retirement.\\
+    Invalid slot, digest or certificate: fail closed.};
+
+  \node[anchor=west,font=\small\bfseries,text=navy,fill=white,inner sep=1pt] at (11.88,4.30)
+    {Exposure and boundary};
+  \node[panel] at (14.22,2.82) {
+    Old and new shares enter separate epoch sets; ciphertext alone adds no share point.\\
+    A full old snapshot needs an external freshness root to be rejected.\\
+    Software retirement does not establish physical erasure.};
+
+  \node[draw=navy,fill=navy!4,rounded corners=1pt,align=center,
+        text width=15.3cm,font=\scriptsize,text=navy,inner sep=4pt] at (8.05,.78)
+    {The commit point gives deterministic crash recovery; exposure accounting evaluates share reachability across the transition.};
+\end{tikzpicture}
+\end{document}

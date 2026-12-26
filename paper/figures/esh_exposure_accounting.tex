@@ -1,0 +1,71 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{007C78}
+\definecolor{orange}{HTML}{C77900}
+\definecolor{red}{HTML}{B33A2B}
+\definecolor{gray}{HTML}{66727F}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\sffamily]
+  % Panel A: the ciphertext and its matching key may enter the view at different times.
+  \node[anchor=west,font=\bfseries\small,text=navy,text width=8.8cm] at (0.25,7.15)
+    {(a) One epoch becomes readable over time};
+  \draw[->,gray,line width=.55pt] (.80,6.40)--(9.55,6.40);
+  \foreach \x/\lab in {1.65/{copy backup},3.45/{live share},5.55/{commit $e+1$},7.15/{retire $K^e$},8.75/{later key}} {
+    \draw[gray!65,line width=.35pt] (\x,6.32)--(\x,6.48);
+    \node[align=center,anchor=south,font=\scriptsize,text=gray] at (\x,6.52) {\lab};
+  }
+  \foreach \y/\p in {5.62/$P_1$,4.78/$P_2$,3.94/$P_3$,3.10/$P_4$,2.26/$P_5$} {
+    \draw[gray!45,line width=.35pt] (1.05,\y)--(9.55,\y);
+    \node[anchor=east,font=\small\bfseries,text=navy] at (.92,\y) {\p};
+  }
+  % P1 and P3 have a copied ciphertext followed by its matching key.
+  \node[draw=navy,fill=gray!18,minimum size=3.0mm] (c1) at (1.65,5.62) {};
+  \node[anchor=south,font=\scriptsize,text=navy] at (c1.north) {$C_1^e$};
+  \node[draw=orange,fill=orange,diamond,minimum size=3.2mm,inner sep=0pt] (k1) at (7.85,5.62) {};
+  \node[anchor=south,font=\scriptsize,text=orange] at (k1.north) {$K_1^e$};
+  \node[draw=teal,fill=teal,circle,minimum size=3.0mm,inner sep=0pt] (s1) at (8.70,5.62) {};
+  \node[anchor=north,font=\scriptsize,text=teal] at (s1.south) {$s_1^e$};
+
+  % P2 supplies an already readable share during the transition.
+  \node[draw=teal,fill=teal,circle,minimum size=3.0mm,inner sep=0pt] (s2) at (3.45,4.78) {};
+  \node[anchor=south,font=\scriptsize,text=teal] at (s2.north) {$s_2^e$};
+
+  \node[draw=navy,fill=gray!18,minimum size=3.0mm] (c3) at (1.65,3.94) {};
+  \node[anchor=south,font=\scriptsize,text=navy] at (c3.north) {$C_3^e$};
+  \node[draw=orange,fill=orange,diamond,minimum size=3.2mm,inner sep=0pt] (k3) at (6.75,3.94) {};
+  \node[anchor=south,font=\scriptsize,text=orange] at (k3.north) {$K_3^e$};
+  \node[draw=teal,fill=teal,circle,minimum size=3.0mm,inner sep=0pt] (s3) at (7.60,3.94) {};
+  \node[anchor=north,font=\scriptsize,text=teal] at (s3.south) {$s_3^e$};
+
+  \draw[orange,dashed,line width=.6pt] (5.55,2.02)--(5.55,6.18);
+  \node[anchor=west,font=\scriptsize,text=gray,align=left,text width=8.5cm] at (1.10,1.52)
+    {A square alone or a diamond alone adds no share point. A matching $C_i^e$ and $K_i^e$ yields $s_i^e$.};
+
+  % Panel B: the threshold is checked per epoch and over distinct node identities.
+  \draw[gray!55,line width=.45pt,rounded corners=1pt] (10.02,1.25) rectangle (16.15,7.02);
+  \node[anchor=west,font=\scriptsize\bfseries,text=navy,text width=5.2cm] at (10.24,6.68)
+    {(b) Count nodes in epoch $e$};
+  \foreach \x/\p/\col in {10.75/$P_1$/teal,11.65/$P_2$/teal,12.55/$P_3$/teal,13.45/$P_4$/gray,14.35/$P_5$/gray} {
+    \node[draw=\col,fill=\col!18,circle,minimum size=6.2mm,line width=.7pt] at (\x,5.65) {};
+    \node[anchor=north,font=\scriptsize,text=navy] at (\x,5.28) {\p};
+  }
+  \node[align=center,font=\small\bfseries,text=red] at (13.05,4.48)
+    {$\mathcal X_e=\{P_1,P_2,P_3\}$\\$|\mathcal X_e|=3=t+1$};
+  \draw[red,line width=.8pt] (10.70,3.92)--(15.40,3.92);
+  \node[draw=red,fill=red!5,rounded corners=1pt,align=center,text width=4.75cm,
+        font=\small,text=navy] at (13.05,3.05)
+    {The epoch-$e$ threshold is crossed; Shamir interpolation recovers the shared secret.};
+  \node[anchor=west,font=\scriptsize,text=gray,align=left,text width=5.5cm] at (10.32,1.72)
+    {Later access to a retired key adds another node to the epoch-$e$ exposure set.};
+
+  % Legend shared by both panels.
+  \node[draw=navy,fill=gray!18,minimum size=2.8mm] at (1.30,.72) {};
+  \node[anchor=west,font=\scriptsize,text=navy] at (1.48,.72) {ciphertext copy};
+  \node[draw=orange,fill=orange,diamond,minimum size=3.0mm,inner sep=0pt] at (4.45,.72) {};
+  \node[anchor=west,font=\scriptsize,text=navy] at (4.64,.72) {matching key};
+  \node[draw=teal,fill=teal,circle,minimum size=2.8mm,inner sep=0pt] at (6.90,.72) {};
+  \node[anchor=west,font=\scriptsize,text=navy] at (7.10,.72) {share point in $\mathcal X_e$};
+\end{tikzpicture}
+\end{document}

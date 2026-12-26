@@ -1,0 +1,35 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,url,hyperref}
+\newcommand{\ESH}{\textsc{ESH}}
+\newcommand{\PSS}{\textsc{PSS}}
+\newcommand{\AEAD}{\mathsf{AEAD}}
+\newcommand{\Enc}{\mathsf{Enc}}
+\newcommand{\Dec}{\mathsf{Dec}}
+\newcommand{\Com}{\mathsf{Com}}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\Zq}{\mathbb{Z}_q}
+\newcommand{\sid}{\mathsf{sid}}
+\newcommand{\Hist}{\mathsf{Hist}}
+\newcommand{\view}{\mathsf{view}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}{Remark}[section]
+
+\title{ESH: Supplementary Protocol Proofs}
+\author{Anonymous authors}
+\date{}
+\begin{document}
+\maketitle
+\tableofcontents
+\input{active-pss-interface.tex}
+\input{barriered-active-pss.tex}
+\input{pedersen-handoff.tex}
+\begin{thebibliography}{2}
+\bibitem{shamir} A. Shamir. How to share a secret. \emph{Communications of the ACM}, 22(11):612--613, 1979. \url{https://doi.org/10.1145/359168.359176}.
+\bibitem{pedersen} T. P. Pedersen. Non-interactive and information-theoretic secure verifiable secret sharing. In \emph{CRYPTO}, pages 129--140, 1991. \url{https://doi.org/10.1007/3-540-46766-1_9}.
+\end{thebibliography}
+\end{document}

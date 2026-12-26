@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "artifact/code"), str(ROOT / "artifact/code/config")]
 
-from core.barriered_active_pss import _evaluate, execute_refresh, initialize_committee
+from core.barriered_active_pss import ProtocolError, _evaluate, execute_refresh, initialize_committee
 from core.persistent_pss import PersistentPSSNode
 
 
@@ -197,11 +197,68 @@ def protocol_and_esh_integration():
     return epoch_results
 
 
+def check_separate_keys():
+    authority, nodes, _ = initialize(83)
+    envelopes, keys = authority.make_updates(SESSION, 0)
+    assert all(key.encryption != key.acknowledgment for key in keys)
+    swapped = replace(keys[0], encryption=keys[0].acknowledgment)
+    try:
+        nodes[0].prepare(envelopes[0], swapped, SESSION)
+    except ProtocolError as exc:
+        assert str(exc) == "private-channel authentication failed"
+    else:
+        raise AssertionError("encryption accepted an acknowledgment key")
+    incorrect = replace(keys[0], acknowledgment=keys[0].encryption)
+    acks = tuple(node.prepare(packet, incorrect if i == 0 else keys[i], SESSION)
+                 for i, (node, packet) in enumerate(zip(nodes, envelopes)))
+    try:
+        authority.finalize(SESSION, 0, envelopes, keys, acks)
+    except ProtocolError as exc:
+        assert str(exc) == "participant readiness acknowledgment rejected"
+    else:
+        raise AssertionError("authority accepted READY under the encryption key")
+    assert not authority.commit_log and all(node.epoch == 0 for node in nodes)
+    return {"wrong_encryption_key_rejected": True, "wrong_ready_key_rejected": True}
+
+
+def within_epoch_view(read):
+    first = read(1)
+    transcript = [(1, first)]
+    if first == 0:
+        return (*transcript, ('stop',))
+    second_node = 2 + first % 4
+    second = read(second_node)
+    transcript.extend([(second_node, second), ('retry',), (1, read(1))])
+    return tuple(transcript)
+
+
+def check_within_epoch_prefixes():
+    field = 7
+    simulated = Counter()
+    for first, second in itertools.product(range(field), repeat=2):
+        simulated[within_epoch_view(lambda x: first if x == 1 else second)] += 1
+    for secret in range(field):
+        observed = Counter()
+        for a, b in itertools.product(range(field), repeat=2):
+            def read(x):
+                return (secret + a*x + b*x*x) % field
+            observed[within_epoch_view(read)] += 1
+        if observed != simulated:
+            raise AssertionError('within-epoch transcript frequencies differ')
+    return dict(field=field, threshold=2, secrets=field,
+                real_assignments=field**3, ideal_assignments=field**2,
+                distinct_transcripts=len(simulated),
+                stopped_assignments_per_secret=sum(c for t,c in simulated.items()
+                                                   if t[-1] == ('stop',)))
+
+
 def main(output):
     exact = exact_adaptive_distribution_check()
     network = active_network_controls()
     epochs = protocol_and_esh_integration()
     result = {
+        "key_roles": check_separate_keys(),
+        "within_epoch_prefixes": check_within_epoch_prefixes(),
         "protocol": "Barriered authenticated-channel Shamir PSS (BAPSS)",
         "model": "trusted refresh authority; private authenticated channels; active network; epoch-boundary read-only mobile corruption",
         "cryptography_executed": ["AES-256-GCM", "Ed25519", "HMAC-SHA-256"],

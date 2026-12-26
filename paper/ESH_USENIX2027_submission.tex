@@ -1,0 +1,583 @@
+% USENIX Security 2027 official-style research draft; not approved for submission.
+% Double-blind submission: no author names, no affiliations, no acknowledgments.
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+\hypersetup{hypertexnames=false}
+
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{enumitem,graphicx,placeins,float,tikz}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{url}
+\usetikzlibrary{arrows.meta,positioning}
+
+\newcommand{\ESH}{\textsc{ESH}}
+\newcommand{\PSS}{\textsc{PSS}}
+\newcommand{\AEAD}{\mathsf{AEAD}}
+\newcommand{\Enc}{\mathsf{Enc}}
+\newcommand{\Dec}{\mathsf{Dec}}
+\newcommand{\Com}{\mathsf{Com}}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\Zq}{\mathbb{Z}_q}
+\newcommand{\sid}{\mathsf{sid}}
+\newcommand{\Hist}{\mathsf{Hist}}
+\newcommand{\view}{\mathsf{view}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}{Remark}[section]
+
+\title{\Large\bf ESH: An Epoch-Sealed History Scheme for Persistent Proactive Secret Sharing}
+\author{Anonymous Author(s)}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A proactive secret sharing (PSS) refresh replaces live shares while older backups can still supply enough shares of one epoch to reconstruct the secret. Epoch-Sealed History (ESH) encrypts recovery records under independent node--epoch keys and counts exposure on both sides of a non-atomic refresh. For exposure sets fixed before the challenge, assuming a lower-layer active-PSS joint-view simulator and a key-retirement contract, we prove a completed-epoch privacy bound from AEAD confidentiality and explicit release and certification failure terms. We analyze two restricted instances: a Pedersen handoff under private-channel and consistent-broadcast interfaces, and a barriered Shamir refresh with a trusted authority. In 30 paired SQLite backup jobs, the post-retirement backup contained five encrypted shares and zero visible keys. Adding the pre-retirement backup recovered the secret in every job. With identical key and ciphertext access, ordinary epoch rotation yields the same recoverable shares. ESH connects that access to the PSS threshold throughout commit and recovery.
+
+\end{abstract}
+
+
+\section{Introduction}
+Shamir secret sharing encodes a secret as a degree-at-most-$t$ polynomial so that any $t+1$ shares reconstruct it, whereas at most $t$ shares reveal no information about it \cite{shamir}. Proactive secret sharing periodically adds a random polynomial with zero constant term, re-randomizing every node's share without changing the secret \cite{ostrovsky,herzberg}. This supports threshold-key services, long-lived confidential state, and changing committees against an adversary that moves over time. APSS, MPSS, CHURP, COBRA, and asynchronous distributed PSS extend the network and membership settings \cite{apss,mpss,churp,cobra}. PSS therefore addresses not a single sharing event, but the maintenance of a temporal boundary that limits exposure to at most $t$ nodes in any one epoch.
+
+\paragraph{Motivation} Consider a 3-of-5 service that refreshes nightly. At 02:00 its nodes start moving from epoch $e$ to $e+1$. Suppose the backup service has retained three images, one each of $P_1$, $P_2$, and $P_3$, taken while their epoch-$e$ shares were still readable. By 02:05 all nodes have committed and retired their old live state. A reader who gains access to these three images on different days can still interpolate the epoch-$e$ secret. The relevant times are when each image captured a share and when the reader acquired it. Every live refresh can succeed in this execution. Journaling, storage snapshots and runtime copies complicate any deployment argument based on overwriting live state \cite{perlman}.
+
+Cryptographic erasure and forward-secure storage address retained data through key unavailability or time-bounded access. PSS has a different compromise structure: shares from distinct nodes are dangerous when at least $t+1$ are available for the same epoch; a long-term key can expose many epochs; and a transition briefly overlaps the old key and the new share. ESH therefore accounts for snapshots, key lifetimes, transition timing, and same-epoch thresholds across nodes together.
+
+\paragraph{Problem statement} This paper asks one question: after a PSS epoch has completed successfully, what must a deployed service persist, retire, and account for so that the completed-epoch history is no longer reconstructable from an adversary's accumulated view, and how is that exposure counted when the transition is not atomic?
+
+ESH combines a five-stage transition with exposure charged to adjacent epochs, minimal records sealed by independent node-epoch keys, and retirement of those keys while ciphertext remains. Profile S specifies the key-availability contract outside ordinary persistent volumes; Profile H adds protected keys, controlled backups, and monotonic freshness. These profiles make the lifecycle requirements explicit at the deployment interface.
+
+If any of $m$ independently retained plaintext objects suffices to recover a share and each object survives with probability $p$, node residue is $1-(1-p)^m$. Epoch-key retention improves this only if $p_{\mathrm{key}}<1-(1-p)^m$. Both policies span $nE$ node--epoch pairs. They manage $mnE$ plaintext objects or $nE$ epoch keys, respectively, under the stated single-copy model. Independent keys isolate epochs; deployment failure parameters determine the benefit.
+
+Our contribution is a rule for deciding when persistent state from different nodes can expose a completed PSS epoch. It joins ciphertexts with keys acquired at different times, attributes each recovered point to its epoch, and counts distinct nodes through a non-atomic commit. We prove a privacy bound for predeclared exposure sets and instantiate its lower-layer interface in two restricted settings. A paired backup experiment holds the ciphertexts fixed and changes only the generations admitted by a restore catalog. A shared commit trace tests the resulting threshold classification against recovery of a known secret.
+
+ESH follows an authenticated PSS commit interface: the lower layer supplies the new share, common sender set, and digest; ESH supplies the persistent representation and key lifecycle above computation, refresh, verification, and agreement. Strict all-participant refresh retains $O(rn^2)$ application frames; deletion-object reduction is separate from communication complexity.
+
+\section{Related Work}
+\subsection{Proactive, dynamic, and adaptive secret sharing}
+PSS addresses refresh, asynchronous networks, mobile participants, and changing committees \cite{herzberg,apss,mpss,churp,cobra}. Recent dynamic work includes optimistic asynchronous committee changes \cite{oadpss}. Verifiable sharing and DKG (hbACSS is static and single-execution) and dynamic MPC extend robustness and adaptivity respectively \cite{hbacss,bingo,fluidmpc,yoso,lemans,tcaas}. ESH studies persistence after authenticated commit. These protocols are candidate lower layers: each security game, exposed state, schedule, and leakage must satisfy the composition premises. Recent publicly verifiable sharing supplies further candidate verification components \cite{pvssstd}.
+
+Long Live The Honey Badger charges corruption at reshare start to the next epoch \cite[Sec.~2]{honeybadger}. ESH tracks when a snapshot and later key reveal an old share. Composition must preserve the chosen protocol's corruption, state, and leakage rules.
+
+\subsection{Cryptographic erasure, forward security, and key evolution}
+Cryptographic erasure makes ciphertext unreadable by making its decryption key unavailable. Perlman studies assured deletion \cite{perlman}; versioning file systems provide audit trails, a distinct storage objective rather than a key-deletion guarantee \cite{versionfs}. Canetti et al.~analyze protection under imperfect erasure \cite{imperfectshred}; forward-secure encryption provides a different temporal access policy \cite{forwardpke}. Certified-deletion and secure key-leasing results address deletion at the cryptographic level \cite{certdel,certden,keylease}, while on-chip deletion targets device storage \cite{iotdelete}. Ghost Vectors studies storage-layer reconstruction and cryptographic erasure for cloud vector databases \cite{ghostvectors}.
+
+Reardon et al.\ survey deletion mechanisms and study secure deletion on persistent media \cite{sokdelete,mediadelete}. Their unit of protection is stored data. ESH applies these storage mechanisms to the PSS recovery condition by joining recoverable records by node and epoch before assessing reconstruction. A secret is exposed when $t+1$ node histories from the same epoch become available, with transition-window overlap charged to adjacent epochs. Section~\ref{sec:analysis} makes the simulator, key lifecycle, and lower-layer privacy interfaces explicit.
+
+\subsection{State continuity and memory clearing}
+Memoir studies freshness and continuity for protected state \cite{memoir}. State continuity supplies the freshness input for ESH's protected profile, while ESH defines the cross-node, same-epoch threshold exposure condition. Related work examines TEE security and rollback protection in confidential systems \cite{teerex,rollbaccine,chimera}, secure and auditable controlled rollback \cite{rebound}, and continuity of privacy budgets \cite{elephantdp}. ESH combines this freshness interface with epoch-indexed recovery accounting.
+
+\subsection{Commitments and non-interactive proofs}
+Pedersen commitments are perfectly hiding and computationally binding when the discrete-log relation between generators is unknown \cite{pedersen}. Schnorr proofs have special soundness and honest-verifier zero knowledge \cite{schnorr}; the Fiat--Shamir transform binds the challenge to the full statement and protocol context in the random-oracle model \cite{fiat,pointchevalstern}. The prototype runs these group operations directly so that refresh messages, proofs, and communication counts correspond to the construction.
+
+Together these lines supply refresh privacy, object deletion, and state continuity. ESH joins them through a shared cross-node exposure set whose interfaces are specified in Section~\ref{sec:analysis}.
+
+\section{Preliminaries and Notation}
+\subsection{Threshold convention}
+Throughout, $n$ is the number of nodes and $t$ is the maximum number of nodes exposed or actively corrupted in one epoch; reconstruction requires $t+1$ shares. An experimental configuration $(n,t)=(5,2)$ means any three shares reconstruct. Let $q$ be the prime order of the secp256k1 base point; Shamir scalars and commitment exponents are in $\Zq$. Program node identifiers are $0,\ldots,n-1$, while polynomial coordinates are fixed to $x_i=i+1\ne0$.
+
+A secret $s\in\Zq$ is shared by a polynomial of degree at most $t$:
+\[
+ f_e(X)=s+\sum_{k=1}^{t}a_{e,k}X^k,
+ \qquad s_i^{(e)}=f_e(x_i).
+\]
+Any $t+1$ distinct points reconstruct $s$ by Lagrange interpolation.
+
+\subsection{Refresh interface}
+Each valid refresher $P_j$ in epoch $e$ generates a zero-constant polynomial $r_j(X)$. If every honest node uses the same valid set $\mathcal Q_e$, then
+\[
+ s_i^{(e+1)}=s_i^{(e)}+\sum_{j\in\mathcal Q_e}r_j(x_i)
+\]
+continues to share the same secret. Letting every node wait for any local set of $n-t$ senders does not ensure that all nodes chose the same set. The strict synchronous experiment waits for every sender; an asynchronous deployment needs the underlying PSS, reliable broadcast, or consensus to output one common valid set \cite{apss,hbacss,bingo}.
+
+\subsection{Authenticated encryption}
+We use nonce-based AEAD, instantiated with AES-256-GCM \cite{nistgcm}, with independently sampled 256-bit node-epoch keys. Associated data binds version, session, node, epoch, and record type. The one-record path uses one random 96-bit nonce per key. With $a_{i,e}$ encryption attempts under a key, random-nonce collision risk is at most $\sum_{i,e}a_{i,e}(a_{i,e}-1)/2^{97}$; this is zero for exactly one attempt, not a guarantee for retries. Multiple writes require a durable unique-nonce allocator or an explicit collision budget. For $u$ random keys, key-collision probability is at most $u(u-1)/2^{257}$. These collision terms and the multi-user confidentiality loss must be included in the security budget \cite{multiuseraead}.
+
+\section{System Model}
+\label{sec:model}
+\subsection{Why preserve history?}
+ESH matters when a node must determine after a crash whether a refresh committed, unacknowledged messages must be retransmitted, regulation requires minimal audit evidence, or an ordinary persistent volume is backed up and old-block overwrite cannot be verified. Persistence follows data minimization: if recovery needs only the epoch, commit digest, and current share, the system should not retain full subshares, random coefficients, or plaintext buffers.
+
+The failure mode covers long-lived threshold services whose ordinary volumes, backups, or object versions persist beyond a refresh. Whether the service is signing, consortium custody, or threshold encryption, a mobile adversary can combine snapshots from distinct nodes and times across storage layers. Figure~\ref{fig:exposure} illustrates how epoch binding and a commit point organize that history.
+
+The no-history design is ESH's baseline: upper layers regenerate recomputable state, reliable broadcast retransmits, and public digests serve audit, so only the records a recovery path strictly requires enter ESH.
+
+Deployment scope records which snapshots contain ciphertext-only state and which objects remain in the declared fault domain. A protected freshness root supplies rollback rejection for Profile H, while retained plaintext remains part of the exposure ledger because key retirement does not alter previously acquired knowledge.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.985\textwidth]{figures/esh_exposure_accounting.pdf}
+\caption{Same-epoch exposure accounting. The left panel shows share-bearing material acquired from three nodes at different times and combined with matching keys or live shares. The restore catalog changes which node--epoch keys can open a fixed ciphertext set. The reconstruction count follows the lower-layer view, predeclared envelopes, and key-lifecycle interfaces in Section~\ref{sec:analysis}.}
+\label{fig:exposure}
+\end{figure*}
+
+\subsection{Problem statement and design rationale}
+ESH asks which minimal records a PSS node may persist while keeping $|\mathcal X_e|\le t$ for completed epochs despite crashes and snapshots. Four mechanisms follow: five-stage transitions charge overlap to both epochs; node-epoch AEAD binding handles delayed key acquisition; two-slot commit binds recovery to a complete state; and explicit deletion/audit/correlation terms account for platform failures. These mechanisms are specified in Sections~\ref{sec:construction} and \ref{sec:analysis}.
+
+\subsection{Three state classes}
+Node $P_i$ in epoch $e$ has state
+\[
+ \Sigma_i^{(e)}=(V_i^{(e)},D_i^{(e)},T_i^{(e)}),
+\]
+where $V$ is volatile state (the current share, process handle for the current key, refresh polynomial, and unacknowledged subshares); $D$ is ordinary persistent state (only historical AEAD ciphertext, public commitments, commit digests, and two-slot metadata); and $T$ is optional externally protected state, such as a key handle or freshness counter.
+
+ESH defines two abstract security configurations. In Profile S, the adversary can copy ordinary storage, backups, and application snapshots, while epoch keys remain outside ordinary persistent volumes and retired copies are unavailable in the declared fault domain. Following a crash, a node recovers metadata and rejoins through threshold recovery. Profile H extends this interface with protected key access and trusted monotonic freshness for rollback control. Hardware or managed key services can provide these interfaces, with security determined by replication, backups, recovery privileges, and deletion semantics. Both profiles use the same-epoch PSS exposure condition.
+
+The evaluated prototype samples secp256k1/coincurve, AES-256-GCM, and application-layer research and Guomi adapters, with refresh proofs on secp256k1. Its default key path keeps each node-epoch key in a vault directory outside the data tree. In the measured data-directory copy, the vault was outside the copied tree, while a copy including both directories retained the keys. This establishes the local software path and identifies the protected-state interface that an external key service can implement under its own backup, recovery, and retirement policy.
+
+\subsection{Five-stage epoch state machine}
+A transition from epoch $e$ to $e+1$ follows
+\[
+ \begin{aligned}
+ \mathsf{OPEN}_e&\to\mathsf{PREPARE}_{e+1}\to\mathsf{COMMIT}_{e+1}\\
+ &\to\mathsf{ERASE}_e\to\mathsf{CLOSED}_e.
+ \end{aligned}
+\]
+In OPEN, $s_i^{(e)}$ and $K_i^{(e)}$ are active. In PREPARE, the node validates the lower-layer refresh and creates a candidate share $s_i^{(e+1)}$ together with candidate key material; neither is active or committed, and the active pointer still identifies $e$. In COMMIT, a two-slot record and digest publish the new state; crash recovery selects the most recent complete commit. In ERASE, the node deletes $K_i^{(e)}$ and obsolete plaintext, allowing a measurable deletion-latency window. In CLOSED, ordinary storage retains ciphertext $C_i^{(e)}$ but not its key.
+
+Under atomic replacement, digest validation, and correct ordering, two-slot writing gives crash recovery a complete protocol state and exposes the old/new key transition window to the accounting layer. Figure~\ref{fig:epoch-state} shows the five stages.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.985\textwidth]{figures/esh_transition_recovery.pdf}
+\caption{Five-stage ESH transition and crash recovery. A complete candidate slot is durable before the active pointer changes; recovery selects the newest complete slot and resumes retirement. During PREPARE--ERASE, material may contribute to both adjacent exposure sets.}
+\label{fig:epoch-state}
+\end{figure*}
+
+
+
+\subsection{Adversary interface and timing}
+A probabilistic polynomial-time adversary may invoke $\mathsf{Corrupt}(i,\tau)$, $\mathsf{Snapshot}(i)$, $\mathsf{Stop}(i)$, $\mathsf{Rollback}(i,e')$, and $\mathsf{DeleteFail}(i,e)$ to obtain or restore the corresponding volatile, persistent, and deletion state. It retains all observations and may deviate from the lower-layer protocol; authenticated channels, reliable broadcast, and a common valid sender set are supplied by the PSS premise. A snapshot followed by later key acquisition contributes to $\mathcal X_e$; rollback is undetected in S and requires trusted monotonic state in H; forks require common arbitration; and failed retirements mark potentially accessible material. The exposure set counts a node when the retained view can actually recover its share. The public schedule fixes the order of calls, while their parameters, messages, and requests at those slots may depend on earlier replies. Theorem~\ref{thm:hist} further fixes exposure envelopes before the challenge; it does not cover every adaptive execution allowed by this interface.
+
+\subsection{Double-exposure accounting during transitions}
+For each epoch $e$, define
+\[
+\mathcal X_e=\{i:\mathsf{Reconstructable}(i,e)\}.
+\]
+Here $\mathsf{Reconstructable}(i,e)$ holds when the retained view supplies the epoch share by an allowed reconstruction rule. Direct rules include possession of the plaintext share $s_i^{(e)}$, or possession of a matching key, ciphertext, and associated data whose authenticated decryption yields that share's reconstruction material. Possession of a key and ciphertext without a successful matching decryption is insufficient; decrypting an audit-only record also does not count as a share. The exposure record retains material type and acquisition time, so a ciphertext copied before retirement can combine with a key acquired later. During PREPARE through ERASE, acquiring the new share adds the node to $\mathcal X_{e+1}$; acquiring the old share adds it to $\mathcal X_e$. The condition $|\mathcal X_e|\leq t$ applies separately to each target epoch.
+
+\begin{remark}
+If some target epoch has $|\mathcal X_e|\geq t+1$, Shamir interpolation reconstructs the secret. A key for epoch $e$ without matching share-bearing ciphertext does not create an epoch-$e$ point. A share from epoch $e+1$ does not become a share from epoch $e$ merely because it belongs to the same node. If the refresh delta or another transcript reveals a linear relation mapping that share to the older share, the mapped point is charged to epoch $e$. For example, $s_i^{(e+1)}$ and the corresponding refresh increment determine $s_i^{(e)}$ by subtraction. This threshold condition alone does not establish privacy below the threshold.
+\end{remark}
+
+\subsection{Security game}
+For target epochs $\mathcal E^\star$, the broad interface tracks final exposure by $\mathcal X_e$. The proved selective experiment additionally fixes a public schedule and sets $\mathcal A_e\subseteq\{1,\ldots,n\}$, $|\mathcal A_e|\le t$, before the challenge and before any challenge-dependent observation. These are allowed exposure envelopes, not sets chosen retrospectively from the transcript. A good execution satisfies $\mathcal X_e\subseteq\mathcal A_e$ throughout and never releases a target-epoch key or secret state outside its envelope, including before retirement. Ciphertext snapshots outside the envelope remain allowed. Departures are explicit bad events; thus the theorem is stronger in its premises than a bare final bound $|\mathcal X_e|\le t$.
+
+In game $\mathsf{Hist}^{b}_{\mathcal A}$ the challenger runs one of two equal-length candidate executions allowed by the underlying PSS, using that fixed public schedule. The adversary observes public refresh transcripts, corruption state, and all ordinary persistent snapshots, and may call the interfaces above. The real game returns the complete accumulated view $\view_b$ and a final flag $\mathsf{accept}_b=\mathbf{1}[\neg\mathsf{Bad}_b]$. Here $\view_b$ includes all oracle replies, public behavior, and this flag. Failure changes the flag, not the retained transcript: no ciphertext, key, plaintext, or earlier reply is replaced or withdrawn. For the proof, a separate stopped game is a proof-only auxiliary experiment: the stipulated online monitor flags the first violation before releasing the prohibited reply, preserves the preceding append-only transcript, and answers that query and all subsequent queries with the fixed symbol $\bot_{\mathsf{stop}}$. It never rewrites the real game's view or substitutes a history payload after rejection. Ordinary aborts remain visible and are included in the joint lower-layer advantage. A failure that violates a stipulated interface is charged to the bad-event probability of its challenge world. Both probabilities are unconditional. For candidate executions with matching permitted leakage, negligible lower-layer and AEAD advantages and negligible bad-event probabilities give
+\[
+\begin{aligned}
+ \Adv_{\Hist}^{\mathcal A}
+ &=|\Pr[\mathcal A(\view_0)=1]-\Pr[\mathcal A(\view_1)=1]|\\
+ &\leq\negl(\lambda),
+\end{aligned}
+\]
+for the view specified above. This definition protects completed epochs only. The current key is available during normal operation; a legal corruption that reads it is not a counterexample.
+
+\paragraph{Material events and an explicit challenger}
+For each node and epoch, the retained material log contains events of the form $(\mathsf{op},i,e,\tau,z)$, where $\mathsf{op}\in\{\mathsf{Key},\mathsf{Ciphertext},\mathsf{Snapshot}\}$, $\tau$ is the acquisition time, and $z$ is either the acquired bytes or a digest of bytes already in the adversary's view. The three acquisition oracles are defined as follows:
+\begin{itemize}[leftmargin=*]
+\item $\mathsf{AcquireKey}(i,e,\tau)$ appends a key event and returns $K_i^{(e)}$ only when the corruption or protected-key policy makes that key readable at $\tau$;
+\item $\mathsf{AcquireCiphertext}(i,e,\tau)$ appends a ciphertext event and returns the sealed record if it is present in ordinary persistent state, a log, a backup, or a snapshot;
+\item $\mathsf{AcquireSnapshot}(i,e',\tau)$ appends every ordinary persistent artifact present in the selected snapshot, including old slots, pointers, and metadata, without granting protected-state access that the selected profile does not permit.
+\end{itemize}
+Two predicates are needed because a readable record and a reconstructable share are different objects. $\mathsf{Readable}(i,e)$ holds if the retained view contains $s_i^{(e)}$ in plaintext, or a tuple $(K_i^{(e)},C_i^{(e)},\mathsf{ad}_i^{(e)})$ that decrypts and authenticates, in any acquisition order; $\mathsf{Reconstructable}(i,e)$ additionally requires that the plaintext or decrypted payload yield the epoch share's reconstruction material. For direct recovery of a share-carrying record, authenticated decryption supplies the point; in the \emph{audit-only} class the payload is a commitment, digest, or status summary, so decryption gives $\mathsf{Readable}$ without $\mathsf{Reconstructable}$ and contributes no interpolation point. Every directly recovered point has a readable share or share-bearing record in the retained view. Include any additional points derived from permitted linear leakage in $\mathcal X_e$. Leakage may also reveal a function of the secret directly. The whole-view privacy premise covers that case. Theorem~\ref{thm:hist} additionally needs predeclared envelopes and simulation of all visible records; neither set bound alone covers arbitrary audit contents. The prototype uses the share-carrying class for recovery and the audit-only class for epoch, version, status, and commit-digest records.
+
+For a fixed bit $b$, the challenger runs the selected execution and appends each reply to the view. $\mathsf{Bad}_b$ records departures from the stipulated reference execution, including outside-envelope releases, unmatched retirement or freshness behavior, and certification failures as specified in Section~\ref{sec:analysis}. The flag stays set after the first departure. The coupling requires the real and stopped views to match, including the final flag, whenever the bad event is absent. Applying it to failures outside the declared interface requires a separate justification.
+
+\paragraph{Freshness contract and deletion audit}
+The freshness contract concerns residual material in a declared deployment fault domain, separately from the adversary's retained view. $\mathsf{Fresh}(i,e,\tau)$ requires that the old key and every recoverable wrapped, escrowed, or derived copy be unavailable after the declared retirement delay, and that no plaintext epoch share remain in that domain. Historical ciphertext may remain. An observable audit acceptance is not this semantic predicate: a signed deletion record authenticates a statement, and a monotonic counter can reject rollback, but neither alone proves absence of exported or backed-up keys. A deployment must assume or justify retirement soundness, including the probability of audit acceptance while the contract is false. Profile H also requires non-exportability, replication/backup controls, and a separately trusted freshness interface. No general algorithm for deciding physical unavailability is asserted.
+
+Lifecycle state and retained adversarial knowledge are distinct. Before successful retirement, locally reachable keys or shares prevent a freshness guarantee, but they enter $\mathcal X_e$ only when the adversary obtains reconstruction material. CLOSED records completion of the declared retirement procedure and implies $\mathsf{Fresh}$ only when that procedure satisfies its contract; even then, a share or decryptable record already retained remains reconstructable and stays in $\mathcal X_e$. Ciphertext alone may persist indefinitely without creating new exposure, and neither closing an epoch nor increasing its retention age removes previously acquired knowledge.
+
+\section{ESH Construction}
+\label{sec:construction}
+\subsection{Composition interface with the underlying PSS}
+ESH treats PSS as a module that emits $\mathsf{Propose}(e+1,s_i')$ when a node has a candidate share, $\mathsf{Certified}(e+1,d_{e+1})$ when reliable broadcast or consensus establishes a common valid sender set and digest, and $\mathsf{Abort}(e+1)$ when candidate state must not be committed. Only the certified event triggers epoch commit. The prototype measures a strict synchronous mode in which all $n$ senders are valid. The timeout study uses discrete-event simulation. The relay batches measure software endpoint behavior. In asynchronous or malicious deployment, the common-valid-set interface must be instantiated by lower-layer reliable broadcast and agreement.
+
+\subsection{Minimal persistent record}
+Each node stores
+\[
+ \begin{aligned}
+ R_i^{(e)}&=(\mathsf{version},\sid,i,e,\mathsf{type},\mathsf{payload},d_e),\\
+ \mathsf{ad}_i^{(e)}&=(\mathsf{version},\sid,i,e,\mathsf{type}).
+ \end{aligned}
+\]
+and seals it as
+\[
+ C_i^{(e)}=\Enc_{K_i^{(e)}}(N_i^{(e)},R_i^{(e)},\mathsf{ad}_i^{(e)}).
+\]
+The payload contains only the minimum recovery or audit data required by a deployment. The nonce $N_i^{(e)}$ must not repeat under the key; the one-write prototype samples a random 96-bit nonce, subject to the attempt-count policy above. The verifier constructs associated data from the expected context and checks the decoded fields and commit digest after authenticated decryption; altering associated data fails authentication, and replaying an intact valid tuple additionally needs the expected-context and freshness checks. The measured one-record path writes one history record per node and epoch.
+
+\subsection{Key policy}
+Each node samples
+\[
+ K_i^{(e)}\overset{\$}{\leftarrow}\{0,1\}^{256}.
+\]
+Independent sampling avoids deriving a future key from a possibly retained old key, whereas a derivation policy in which a current key can read the past is the opposite of completed-epoch unreadability. ESH models key unavailability as an explicit deployment condition.
+
+\subsection{Two-slot commit algorithm}
+Upon $\mathsf{Certified}(e+1,d_{e+1})$, node $P_i$ performs the following operations:
+\begin{enumerate}[leftmargin=*]
+\item Encrypt the history under $K_i^{(e)}$ and durably replace $C_i^{(e)}$; where required, flush the file and synchronize the file system.
+\item Promote the candidate key material to the independent $K_i^{(e+1)}$, then write the candidate epoch, the protected representation of $s_i^{(e+1)}$, the key handle, and the integrity digest to the inactive slot.
+\item Durably persist the candidate slot, then write the monotonic commit sequence or active-slot pointer. Protocol semantics now advance to $e+1$.
+\item Delete $K_i^{(e)}$, the old share, and temporary refresh randomness. If deletion is interrupted, recovery resumes deletion instead of serving the old epoch.
+\item Mark epoch $e$ closed. Ordinary storage retains $C_i^{(e)}$ but not its key.
+\end{enumerate}
+Before a valid commit marker, recovery selects the last authenticated committed metadata; an invalid marker or slot causes a fail-closed restart rather than guessing. PREPARE abort discards and retires candidate shares, keys, and refresh randomness. After a valid marker, recovery selects successor metadata, blocks old-epoch service, and resumes pending retirement. Secret-state recovery additionally requires an available protected key in H; S reconstructs metadata and performs threshold rejoin because its volatile key may be lost. These are required interface behaviors, not additional tested crash cases. Two slots and checksums detect torn writes, not an attacker who rolls back both the old slot and pointer. Profile H therefore requires an external monotonic counter or a state-continuity module \cite{memoir}.
+
+\subsection{Pedersen refresh-message instance}
+The prototype implements a strictly synchronous cryptographic core to measure actual cryptographic messages. Refresher $P_j$ selects
+\[
+ f_j(X)=\sum_{k=0}^{t}a_{j,k}X^k,\ a_{j,0}=0,\quad
+ u_j(X)=\sum_{k=0}^{t}b_{j,k}X^k,
+\]
+and broadcasts $C_{j,k}=a_{j,k}G+b_{j,k}H$. The generators have the same prime-order group; $H$ is derived by a fixed domain-separated hash-to-curve, and the security argument assumes no party knows $\log_G H$. Over an authenticated private channel the sender transmits $(y_{j,i},\rho_{j,i})=(f_j(x_i),u_j(x_i))$ to receiver $P_i$, which checks
+\[
+ y_{j,i}G+\rho_{j,i}H\stackrel{?}{=}\sum_{k=0}^{t}x_i^kC_{j,k}.
+\]
+To prove that the constant value is zero, the sender proves knowledge of $b_{j,0}$ such that $C_{j,0}=b_{j,0}H$. It samples $w\leftarrow\Zq$, computes $A=wH$, sets
+\[
+ \begin{aligned}
+ c&=\mathsf H(\mathsf{domain},\sid,e,j,C_{j,0},\ldots,C_{j,t},A),\\
+ z&=w+cb_{j,0}\pmod q.
+ \end{aligned}
+\]
+and sends $(A,z)$. Verification checks $zH=A+cC_{j,0}$. The challenge binds every commitment and protocol context to prevent cross-session reuse.
+
+Public traffic contains one coefficient-commitment message and a zero-constant proof, private traffic two scalars; polynomial and blinding coefficients are not serialized.
+
+\section{Security Analysis}
+\label{sec:analysis}
+The results in this section use an explicit premise map. The fixed-public-schedule theorem composes underlying active-PSS whole-view privacy, authenticated certification and refresh interfaces, AEAD security, the per-epoch exposure condition $|\mathcal X_e|\le t$, and the retired-key lifecycle contract. Appendix~\ref{app:active-pss} constructs the ESH-side simulator and gives its hybrid proof. A named active protocol is applicable when its view, certificate, retry, metadata, and monitor interfaces refine this map. Adaptive PSS privacy and decidable deletion require an additional reduction. State continuity and monotonic freshness provide the separate interface used to reject complete-snapshot rollback.
+\subsection{Pedersen commitments and zero-constant proof}
+\begin{lemma}[Refresh-message properties]
+Under the discrete-log assumption that the relation between $G$ and $H$ is unknown, Pedersen coefficient commitments are perfectly hiding and computationally binding. If the Schnorr--Fiat--Shamir proof has knowledge soundness in the random-oracle model, accepting $C_{j,0}$ proves knowledge of its discrete logarithm relative to $H$. Except by violating commitment binding or proof knowledge soundness, a sender cannot make the commitment represent a known nonzero constant opening while passing the zero-constant proof.
+\end{lemma}
+\noindent\textbf{Argument.} For any $a$, a uniformly random $b$ makes $aG+bH$ uniform in the group, giving Pedersen hiding; binding reduces to finding the discrete-log relation between $G$ and $H$ \cite{pedersen}. Schnorr special soundness extracts a witness from two transcripts with the same commitment $A$ and different challenges. In the random-oracle model, Fiat--Shamir obtains the corresponding knowledge property by a forking-style argument \cite{schnorr,fiat,pointchevalstern}. A simulator programs the random oracle and does not assume knowledge of a Pedersen generator trapdoor.
+
+\subsection{Completed-epoch history privacy}
+\paragraph{The lower-layer advantage} $\Adv_{\PSS}^{\mathcal B}$ is $\mathcal B$'s distinguishing advantage between the two lower-layer candidate views over the full public schedule, including the leakage exposed to ESH. In a real/ideal instantiation, if both candidate worlds map to the same ideal view and their simulation gaps are $\eta_0$ and $\eta_1$, then $\Adv_{\PSS}^{\mathcal B}\leq\eta_0+\eta_1$ by the triangle inequality. A simulator bound for only one world or one replica set does not by itself establish this two-world term.
+
+\begin{theorem}[Selective exposure-envelope history privacy]
+\label{thm:hist}
+The simulator premise includes a challenge-bit-independent interface for each ciphertext replacement that supplies paired equal-length payloads, a common public schedule of operation slots, and matching nonce and associated data within each left/right query.
+Before any challenge-dependent observation, fix a public schedule, at most $E$ target epochs, and exposure envelopes $\mathcal A_e$ of size at most $t$. This is a \emph{conditional} composition result: the lower-layer active-PSS simulator and the retirement contract are premises, while Appendix~\ref{app:active-pss} constructs the ESH-side wrapper simulator and hybrid proof. Assume lower-layer PSS whole-view privacy for this experiment, with one challenge-independent online simulator per permitted correct-replica set that generates the active transcript online and privately supplies each permitted share to the wrapper by the first sealing of its record. The joint-view advantage includes this augmented interface. The adversary receives a share only upon a permitted read. It must preserve adversarial messages, complaints, retries, certificates, and leakage over the fixed public schedule. Public ESH metadata must be simulatable from this view and common leakage, or be efficient post-processing of material already visible in the view and the wrapper ciphertexts. Every secret-dependent digest, timing class or decryption reply must be accounted for in the joint view. After outside-envelope replacement, the wrapper must generate its replies without decrypting under any challenge key. The proof treats these conditions as structural interface contracts.
+
+Outside $\mathsf{Bad}_b$, no target-epoch key or secret state outside $\mathcal A_e$ is released, before or after retirement, and $\mathcal X_e\subseteq\mathcal A_e$; wrapped, derived, and escrowed copies are covered. Assume an efficient interface monitor that flags every such departure before any violating output, runs without the unknown AEAD challenge key or a physical key-absence test, and whose stop time, acceptance flag, and failure replies are simulatable from the permitted PSS view and common leakage. A signed audit supplies evidence for this interface, while the deployment contract specifies how audit acceptance is coupled to semantic retirement. Certification and contract failures are charged through this interface rather than a retrospectively evaluated predicate. For each node-epoch key $K_i^{(e)}$, let $q_{i,e}$ be a public upper bound on encryption invocations under it in the permitted executions and let $\mathbf q=(q_{i,e})$; the public profile applies in both candidate worlds. Let $Q=\sum_{i,e}q_{i,e}$ bound the total number of AEAD encryption invocations. The multi-user, multi-message advantage covers all keys and queries in this profile, provided nonces are valid and corresponding branches use the same public nonce and associated data. The measured path has one record per node-epoch, so $Q\le nE$ only for that path. Retries or additional encrypted audit records must increase the actual query count; snapshots that reuse a ciphertext do not. Under AEAD confidentiality,
+\[
+\begin{aligned}
+\Adv_{\Hist}^{\mathcal A}
+&\leq \Adv_{\PSS}^{\mathcal B}+2\Adv_{\AEAD}^{\mathrm{MU\text{-}MM}}(\mathbf q)\\
+&\quad+\Pr[\mathsf{Bad}_0]+\Pr[\mathsf{Bad}_1].
+\end{aligned}
+\]
+Here $\Adv_{\AEAD}^{\mathrm{MU\text{-}MM}}(\mathbf q,\lambda)$ is the maximum distinguishing advantage in the multi-user, multi-message IND-CPA game with independently generated node-epoch keys and one common challenge bit across all queries; corresponding plaintexts have equal length, and public nonces and associated data match in both branches. The two worlds each require one replacement experiment. Nonce validity is required; any non-negligible collision probability and any integrity or forgery term required by the interface must be bounded separately, without double counting.
+\end{theorem}
+\noindent\textit{Proof.} Let $R_b$ be the real experiment and $S_b$ its stopped version in world $b$. They agree up to the first flagged violation, so coupling gives $|\Pr[D(R_b)=1]-\Pr[D(S_b)=1]|\leq\Pr[\mathsf{Bad}_b]$. For the stopped games, let $H_0=S_0$. In $H_1$, replace every out-of-envelope ciphertext at creation by an encryption of an equal-length zero string and reuse it in all later snapshots, backups, and reads. The explicit wrapper simulator of Theorem~\ref{thm:active-pss-esh} obtains in-envelope shares from the lower-layer active view, produces consistent ciphertexts and common public metadata, and reuses each dummy ciphertext. The multi-user, multi-message AEAD experiment bounds this step by $\Adv_{\AEAD}^{\mathrm{MU\text{-}MM}}(\mathbf q,\lambda)$. In-envelope records are simulated from the permitted PSS view and preserve later legal key-acquisition replies. In $H_2$, switch between the two permitted lower-layer candidate views, including their common leakage. The cost is $\Adv_{\PSS}^{\mathcal B}$ as defined above. In $H_3$, restore world $1$'s out-of-envelope payloads at a second AEAD cost. The ESH-side simulator is explicit; a concrete active protocol must separately prove the lower-layer view premise. The triangle inequality over $R_0,S_0,H_0,H_1,H_2,H_3,S_1,R_1$ gives the stated bound. The statistical coupling terms are the world-specific $\Pr[\mathsf{Bad}_b]$ terms. Appendix~\ref{app:active-pss} gives the simulator.
+
+The envelope condition is stronger than a final count: a later release outside the predeclared set is charged as a bad event even when the final count is at most $t$. A numerical advantage therefore uses the complete bad-event budget together with threshold reconstruction risk.
+
+\paragraph{Bad-event budget} Let $\mathsf{Bad}^{\mathrm{sim}}_b$ contain only a statistical event on which the joint simulator fails its stipulated interface. Any computational distinguishing error belongs in the corresponding hybrid advantage. Let $\mathsf{Bad}^{\mathrm{key}}_b$ denote an unauthorized exposure, $\mathsf{Bad}^{\mathrm{mon}}_b$ a monitor/lifecycle mismatch after removing key-release events, and $\mathsf{Bad}^{\mathrm{cert}}_b$ an uncharged certification failure. For these event-based terms, the union bound gives
+\[
+\begin{aligned}
+\Pr[\mathsf{Bad}_b]\le{}&\Pr[\mathsf{Bad}^{\mathrm{key}}_b]+\Pr[\mathsf{Bad}^{\mathrm{mon}}_b\cap\neg\mathsf{Bad}^{\mathrm{key}}_b]\\
+&+\Pr[\mathsf{Bad}^{\mathrm{cert}}_b]+\Pr[\mathsf{Bad}^{\mathrm{sim}}_b].
+\end{aligned}
+\]
+The probability of at least one outside-envelope residual key in epoch $e$ is $1-(1-\epsilon)^{n-|\mathcal A_e|}$ under independent retention at rate $\epsilon$. If a common failure occurs with probability $\gamma_e$, charge at most $\gamma_e+(1-\gamma_e)(1-(1-\epsilon)^{n-|\mathcal A_e|})$ for that epoch. Sum over epochs. This calculation covers retirement-related key availability alone. Other release paths and live-share leakage require separate accounting.
+
+Envelopes are fixed before the challenge and refer to the declared committee identities for each epoch. A later member may be listed in its predeclared future epoch. A departing member's retained material remains attributed to the epoch it served. A delay affects the bad-event budget when it violates the specified retirement contract or permits an outside-envelope release.
+
+\paragraph{Adaptive exposure}
+\label{lem:adaptive}
+An adaptive instantiation must coordinate the lower-layer view with ciphertext simulation. A snapshot may disclose a ciphertext before its key is retired; replacement after retirement cannot change that earlier answer, while immediate replacement may conflict with a later legal key disclosure. The replay checks this consistency requirement in \path{tests/check_adaptive_aead_boundary.py}.
+
+\paragraph{Retirement soundness} Define $\rho_{\mathrm{ret}}$ as the per-epoch probability that at least one required node-key retirement is declared complete while a recoverable copy remains in the declared scope. Then $\Pr[\mathsf{Bad}^{\mathrm{ret}}_b]\le \min\{1,E\rho_{\mathrm{ret}}\}$ by a union bound, without an epoch-independence assumption. For a per-node-epoch bound $\rho_{\mathrm{node}}$, the corresponding bound is $\min\{1,nE\rho_{\mathrm{node}}\}$. Neither rate is measured here; deployment calibration supplies the applicable value and the coupling to the key-release budget.
+
+
+\paragraph{Monitor disagreement and the audit gap} Couple the reference and deployed executions separately in each challenge world. If their views match up to a first mismatch $D_b$, then
+$\Adv^{\mathrm{dep}}_{\Hist}\leq\Adv^{\mathrm{ref}}_{\Hist}+\Pr[D_0]+\Pr[D_1]$.
+An accepted audit with a reachable retired key can contribute to $D_b$. A false rejection or another unmatched decision can contribute as well. With at most $L_b$ audit opportunities and a uniform upper bound $\rho_b$ on their joint false-acceptance event probabilities, a union bound gives $\min(1,L_b\rho_b)$ for that event class. $Q$ counts encryptions and need not bound $L_b$. The deployed-monitor composition charges both $\Pr[D_0]$ and $\Pr[D_1]$. The two-world coupling is checked on finite examples in \path{tests/check_exposure_bounds.py}.
+
+\paragraph{Lower-layer instantiation scope}
+For active protocols the wrapper requires the complete joint view, including retries, complaints, and commit metadata. Theorem~\ref{thm:active-pss-esh} constructs the wrapper for that interface. Our two restricted protocol instances and their communication contracts are described in Appendix~\ref{app:channels}. The artifact gives their full proofs. Applying the theorem to COBRA or OADPSS additionally requires a protocol-specific mapping of the joint view, retry semantics and retirement interface \cite{cobra,oadpss}.
+
+\subsection{Transition-window security implications}
+\begin{proposition}[Double effect of window corruption]
+If the adversary obtains node $i$'s new share and reconstructable old share material during or across transition $e\to e+1$, then $i\in\mathcal X_e\cap\mathcal X_{e+1}$. The old material may include a matching authentic ciphertext and key acquired at different times. If either exposure set exceeds $t$, Shamir interpolation recovers the shared secret.
+\end{proposition}
+This proposition supplies the accounting rule used by the theorem, with joint multi-epoch privacy supplied by the lower-layer view premise. A deletion delay $\Delta_{\mathrm{erase}}$ enters the retirement and bad-event budget.
+
+\subsection{Imperfect deletion}
+When every matching share ciphertext is available and residual keys are independently accessible with probability $\epsilon$, the one-epoch threshold-residue probability is
+\[
+ P_{\mathrm{epoch}}(n,t,\epsilon)=
+ \sum_{k=t+1}^{n}\binom nk\epsilon^k(1-\epsilon)^{n-k}.
+\]
+Across $E$ independent epochs, $P_{\mathrm{cum}}=1-(1-P_{\mathrm{epoch}})^E\leq E P_{\mathrm{epoch}}$. ESH still has $nE$ node-epoch deletion events. If each of $m$ plaintext objects independently remains with probability $p$, then $p_{\mathrm{node}}=1-(1-p)^m$ is the probability that at least one remains. It equals the node's recovery-material availability only when any one residual object suffices; if several objects are jointly required, substitution into the threshold tail is a conservative bound. Equal base failure rates are a sensitivity assumption, not evidence that key retirement and file deletion fail at the same rate. A platform-wide event of probability $\gamma$ that leaves every node's state in one epoch gives
+\[
+ P_{\mathrm{epoch}}^{\mathrm{corr}}=
+ \gamma+(1-\gamma)P_{\mathrm{epoch}}(n,t,p_{\mathrm{node}}).
+\]
+The correlated term may dominate even when the independent term is small.
+
+\paragraph{Measurement protocol and its limits}
+Neither $\delta_{\mathrm{del}}$ nor $\gamma$ is measured. A future protocol must specify sampled node-epochs, audit acceptance, backup scope, and interval; decryptable records among sampled accepted audits then estimate a conditional scoped failure rate, not physical key absence. Sampling and clustering govern the intervals, and the all-node event modeled by $\gamma$ needs domain-wide observations that two-node residue or injected faults cannot supply.
+
+\paragraph{Threshold risk is not the complete bad-event budget}
+The binomial tail measures threshold crossing under the stated residue model, which assumes independent residual-key indicators. Theorem~\ref{thm:hist} also charges departures below the threshold, including outside-envelope key releases. Given a fixed set of $c\leq t$ exposed nodes and only marginal readable-residue bounds $p_i$ on the other nodes, $\Pr[T_e]\leq\min(1,\sum_i p_i/(t+1-c))$ by Markov's inequality. For homogeneous $p$, write $m=n-c$ and $h=t+1-c$. When $mp\le h$, choose a uniform $h$-subset with probability $mp/h$ and the empty set otherwise. Each marginal is $p$ and the bound is attained. When $mp>h$, mixing uniform subsets of sizes $\lfloor mp\rfloor$ and $\lceil mp\rceil$ gives mean size $mp$ and crosses the threshold surely. The all-record residual-key experiment differs from snapshots in which only some ciphertexts are accessible. For arbitrary dependencies across epochs, the campaign union bound needs only each epoch's marginal threshold risk.
+
+\noindent\textbf{Conditional corruption--residue model.} The binomial tail answers one question: the chance that $t+1$ nodes independently retain residue within one epoch, with no other route to a share. The game permits two further routes into $\mathcal X_e$, which compose with residue rather than compete with it. Write $c_e$ for the number of distinct nodes whose epoch-$e$ share the adversary obtains by legal corruption or transition-window double exposure; $c_e$ is governed by the PSS corruption budget and is not a deletion event. For the direct-share and residue model, $\mathcal X_e$ is the union of the corrupted and surviving-residue sets, so the threshold is crossed once at least $t+1-c_e$ of the remaining $n-c_e$ nodes retain reconstructable residue. The mixture is valid only when, conditional on each specific corrupted-node set, the remaining residues are mutually independent with the same $\epsilon$, and the weights give the distribution of its cardinality.
+\[
+\begin{aligned}
+\Pr[T_e]\;=
+&\sum_{c=0}^{t}\Pr[c_e{=}c]\,
+\mathrm{BinTail}\big(n{-}c,\;\epsilon,\;t{+}1{-}c\big)\\
+&+\Pr[c_e>t],
+\end{aligned}
+\]
+
+In this direct-share model, other algebraic leakage is outside the calculation. For independent epoch events the campaign probability is $1-\prod_{e=1}^{E}(1-\Pr[T_e])$. For $(n,t,c_e,\epsilon)=(5,2,2,0.01)$ the one-epoch probability is $1-(1-\epsilon)^3\approx0.029701$, and at $c_e=0$ it is $9.851\times10^{-6}$. Here $\mathrm{BinTail}(m,\epsilon,k)=\sum_{j=k}^{m}\binom{m}{j}\epsilon^{j}(1-\epsilon)^{m-j}$. Residue-aware corruption may change the conditional distribution of the remaining residues. The campaign union bound $\Pr[\bigcup_e T_e]\le\sum_e\Pr[T_e]$ holds under arbitrary dependence.
+
+\subsection{Long-term-key comparison}
+A long-term key protects against disk-only disclosure, so it is not an inherently insecure baseline. If an adversary eventually obtains the long-term keys of at least $t+1$ distinct nodes, however, it can decrypt their common historical epoch. Independent epoch keys instead require usable material from $t+1$ nodes for the same epoch. The benefit is isolation across time; it does not protect a currently corrupted node.
+
+\subsection{Crash and rollback}
+\begin{proposition}[Conditional two-slot guarantee]
+If atomic replacement, integrity digests, and commit order meet the implementation interface, a crash at an enumerated write boundary selects complete old or new committed metadata. Recovering secret state additionally requires the protected-key interface or threshold rejoin appropriate to the profile. A post-commit, pre-deletion crash may leave a deletion delay. Two slots and checksums alone cannot detect rollback of a complete old snapshot; anti-rollback requires trusted monotonic state.
+\end{proposition}
+
+\paragraph{Commit binding versus rollback}
+An append-only policy without commit markers may leave a torn tail whose relation to the last completed epoch is ambiguous. ESH binds the selected state to a digest and commit marker under the atomic-replacement interface. This is a crash-consistency distinction, not a confidentiality advantage or a general separation from authenticated logs. A complete older snapshot remains internally valid without an external freshness root.
+
+\subsection{Deployment interface}
+An authenticated commit binds the session, epoch, common valid sender set, and state digest. Invalid certification, failed retirement, or unavailable freshness evidence causes a stop with pending cleanup. Certification and refresh verification belong to the chosen PSS/AVSS instance; retirement, cleanup, and freshness enforcement belong to ESH and its deployment interfaces.
+
+Protected storage or a key service may supply key isolation and freshness interfaces. Their effect depends on the rules for replication, backup, recovery, and retirement. Restoring an old key violates a retirement policy that requires its unavailability. It places a node in that epoch's exposure set when the accumulated view also supplies the corresponding share-bearing record or another derivation of the share.
+
+\section{Implementation and Experimental Method}
+\subsection{Implementation and replaceable backends}
+\label{sec:impl}
+The implementation separates protocol logic, experiments, tests, and result tooling: Python for orchestration and statistics, coincurve for secp256k1, the cryptography package for AES-GCM, NumPy for simulation. Messages use a four-byte length prefix and compact JSON; communication counts are application bytes only, excluding transport, retransmissions, and reliable broadcast. The research backend uses SHA-256, AES-256-GCM, Ed25519, and secp256k1. The Guomi application adapter changes hash, encryption/MAC, and signature operations but retains secp256k1 refresh proofs. The Guomi adapter uses SM3, SM4-CBC with HMAC-SM3 under separate keys, and SM2-with-SM3 signatures.
+
+\subsection{Evidence and completion criteria}
+The replay archive regenerates the local backup, share-recovery and model results. Historical relay and crash measurements retain their original units. For the R6 campaign the archive contains the supervisor classifications and an attempt ledger. For the single-host timing experiment it contains the component summary CSV. The local runner checks those historical records at the level available in each file.
+
+In a live protocol execution, completion requires the common commit certificate, matching node acknowledgments, the retirement outcome and the specified restart checks. A process exit records termination. The archived ledger identifies the verdict applied to each attempt. The replay manifest lists relative paths and SHA-256 digests, which can be checked against the extracted files.
+
+\subsection{Evaluation questions and experimental setup}
+Four questions: RQ1, how accumulated exposure and deletion failures affect completed-epoch risk; RQ2, what local computation, communication, and persistence cost the prototype incurs; RQ3, which recovery, availability, and crash-consistency properties hold in the stated models; RQ4, what the archived endpoint records establish. Analytical tails, software measurements, and endpoint records are not interchangeable.
+
+The matrix uses node/threshold pairs $(5,2),(7,3),(10,4),(15,7),(20,9)$. For each pair, no-history, plaintext-history, and long-term-key controls run once, while independent epoch-key rotation runs at each deletion-failure input $0,10^{-4},10^{-3},10^{-2},0.05$. The resulting count is $5\times(3+5)=40$ configurations, with 10,000 trials each. A trial is compromised only if at least $t+1$ shares from the same completed epoch are obtained; epochs are never mixed. Runs use 70 epochs, one randomly targeted node every two epochs from epoch 9, Wilson 95\% intervals, separate median discovery and target epochs among successful trials, and analytical tails.
+
+\label{sec:params}
+Timing uses $(15,7)$ with median latency 20 ms, 95th percentile 80 ms, 1\% loss, and timeouts from 25 to 500 ms. The earlier crash state-machine model uses 10,000 samples and seven abstract injection points; the historical implementation matrix lists 24 process-exit paths. The packaged persistent-share check separately covers six commit boundaries with three exits per boundary. The archived multi-VM configurations were $(5,2)$ and $(20,9)$ with every node in the common sender set; the 20 endpoints ran Ubuntu 24.04.5 and Python 3.12.3 on Intel Xeon Gold 5117 CPUs, according to the endpoint inventory. Host-level correlation requires a separate placement record.
+
+\section{Experimental Results}
+\label{sec:results}
+\subsection{RQ1: Exposure and deletion risk}
+\paragraph{Paired backup recovery}
+We held five encrypted shares fixed in each of 30 SQLite jobs. A logical restore of the post-retirement backup returned zero keys in every job. Adding the pre-retirement backup supplied five keys and recovered the original 3-of-5 secret in all 30 jobs. Changing the restore catalog alone changed whether the joint view crossed the threshold. The paired jobs measure this catalog effect under two specified policies. Production deletion rates require sampling the deployed policies.
+
+The threshold-aware export control checks the union of databases supplied in one request. A two-node catalog and a catalog containing node 3 each passed separate calls; a single call supplying their three-node union was refused. The function keeps no approval history across calls, so this is cumulative accounting over an explicit catalog union, not persistent cross-request control. A deployed multi-request gate would need a durable, reconciled ledger and restart tests, which this experiment does not provide. This is a logical catalog check, not evidence about omitted copies or physical key absence. To enumerate the boundary, we fixed one post-retirement five-record ciphertext catalog and tested all $2^5=32$ subsets of the corresponding pre-retirement key generations. The 16 subsets with at least three usable keys reconstructed the known answer and were refused by the export gate; the 16 subsets below threshold remained exportable. A wrong-key and modified-ciphertext control left one readable node, rejected authentication for two records, and did not reconstruct. Complete rows and their digest are in \path{evidence/backup-generation-matrix.json}.
+
+\paragraph{Directory copies}
+A second fixture took one file-tree copy at each of epochs 0 through 3 in an eight-epoch run. Each epoch used a fresh degree-at-most-two sharing of one harness secret. Restoring the copies recovered four epochs with the vault inside the copied tree, zero with a sibling vault excluded, and four when the common parent was copied. In each recoverable epoch, all ten three-node subsets interpolated to the original secret. Each of the two inclusive policies contributes four recoverable epochs. The 80 subset checks are algebraic checks within those cases.
+
+\paragraph{Simulation correction}
+Both versions retain a sampled Boolean for each failed node--epoch key retirement. Both credit a transition visit to the current and preceding epochs. The earlier implementation counted a retained epoch-$e$ key only if the node's \emph{first} visit followed $e$. The corrected implementation counts it if \emph{any} visit so far follows $e$. For a minimal 3-of-5 example, visit nodes $0,1,2,0$ at epochs $9,11,13,15$. Let only nodes 0 and 2 retain epoch-11 keys, with all five ciphertexts accessible. Node 1 supplies its live share at 11 and node 2 contributes a retained key at 13. The visit to node 0 at 15 supplies the third point. Using its first visit at 9 misses this recovery. Three distinct nodes and one revisit require at least four visits under the one-node schedule.
+
+We replayed both implementations on identical target and retention draws in all 40 configurations using seed 20260819 and 10,000 trials per configuration. At $(5,2)$ and $\epsilon=0.01$, all 33 successes under the first-visit rule recur, while the corrected rule adds 253 trials, giving 286/10,000 (Wilson 95\% interval $[0.025510,0.032052]$). Seven row counts increased, all for independent epoch keys. Table~\ref{tab:paired-counts} gives every changed row; the other 33 rows have identical trial-level decisions. Figure~\ref{fig:paired-evidence} summarizes the paired model result and the two logical recovery controls. Plaintext and long-term-key histories reached threshold in every sampled trial. The no-history and zero-failure epoch-key rows recorded zero successes. The simulator reports the first discovery time and, among epochs already compromised at that instant, the lowest target epoch.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paired counts for the seven configurations whose success counts changed. Each row has 10,000 identical target and retention draws.}
+\label{tab:paired-counts}
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$(n,t)$ & $\epsilon$ & Both & Old only & New only & Neither \\
+\midrule
+$(5,2)$ & $10^{-3}$ & 0 & 0 & 4 & 9,996 \\
+$(5,2)$ & $10^{-2}$ & 33 & 0 & 253 & 9,714 \\
+$(5,2)$ & $0.05$ & 779 & 0 & 4,115 & 5,106 \\
+$(7,3)$ & $10^{-2}$ & 0 & 0 & 8 & 9,992 \\
+$(7,3)$ & $0.05$ & 118 & 0 & 722 & 9,160 \\
+$(10,4)$ & $10^{-2}$ & 0 & 0 & 1 & 9,999 \\
+$(10,4)$ & $0.05$ & 35 & 0 & 129 & 9,836 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.985\textwidth]{figures/esh_paired_evidence.pdf}
+\caption{Paired local evidence for three central observables. Panel (a) compares the archived and corrected exposure estimands on identical random draws. Panel (b) changes only the logical backup catalog while keeping ciphertexts fixed; all 30 paired jobs change from no recovery in the post-retirement catalog to recovery in the combined catalog. Panel (c) checks logical recovery against the harness secret under three file-tree copy policies. Counts and intervals report the stated local experiments.}
+\label{fig:paired-evidence}
+\end{figure*}
+
+\paragraph{Direct reconstruction}
+A separate reconstruction experiment uses genuine AEAD records and accumulating snapshots. With nine retired epochs per trial, at $\epsilon=0.3$ at least one retired epoch was reconstructed in 22/60 trials for $(15,7)$ and 48/60 for $(5,2)$, against modeled campaign rates of $0.370$ and $0.799$. At $\epsilon=0$ each configuration yielded 0/60 successful trials. Simple mixed-epoch interpolation hit the true secret in 0 of 1{,}108 attempts under this experiment's observations.
+
+\paragraph{Estimands that must not be conflated}
+The simulated 286/10,000 frequency concerns reconstruction over 70 epochs with active-share observations and transition-window accounting, while $9.851\times10^{-6}$ concerns residue alone in one epoch. Neither bounds $\Pr[\mathsf{Bad}_b]$.
+
+\paragraph{Residual-key sensitivity and correlated failures}
+For $(15,7)$ over $E=70$ at base failure probability 0.01, residue-only cumulative risk is about $4.23\times10^{-11}$. Under independence across nodes and epochs, if each node holds 16 independent plaintext objects, node residue rises to 0.1485 and risk to about 0.0391; at 64 objects the model approaches one. A deployment substitutes its own rates; these are model inputs, not measurements of a key service or storage platform.
+Consider the common-failure contribution alone. Each event affects all nodes in one epoch and has marginal probability $\gamma=0.001$. If these events are independent across 70 epochs, the chance of at least one is $1-(1-\gamma)^{70}\approx0.0676$. If all epochs share the very same event, it is $0.001$.
+
+\subsection{RQ2: Local computation, communication, and persistence costs}
+\paragraph{Measured component costs}
+The archived single-host benchmark used five warm-up refreshes and 30 measured rounds. Its Pedersen kernel times three intervals covering dealer transcript generation, frame serialization, and verification through refreshed-share aggregation. For each round it sums these intervals, then takes the median of the 30 sums, yielding 6.72~ms at $(5,2)$ and 229.56~ms at $(20,9)$. Job-list construction occurs between timers. The subsequent history step times AEAD appends, durable record writes and in-memory key rotation separately. At $(15,7)$ the median of the per-round sums of 15 sequential record writes was 57.67~ms. Commit-pointer persistence and retirement cleanup fall outside the kernel measurement. Adding component medians would estimate a different statistic.
+
+Median application-layer Pedersen traffic for the five configurations was 15,160, 34,734, 80,640, 231,840, and 472,150 bytes, counting field names, identifiers, compressed points, scalars, and the frame header.
+
+\paragraph{Baselines and the durability switch}
+The archived 15-node, 20-epoch storage comparison measured 480 bytes per epoch for plaintext, 900 for a long-term key and 2,787.5 for ESH. The ESH-to-plaintext ratio is $2{,}787.5/480=5.81$, including record encoding. Median append time rose from 2.01 to 3.84~ms when durable writes were enabled. The configured retirement policy left zero retired epochs readable on the ESH path. The plaintext and long-term-key controls each left all 20 readable under the experiment's acquisition policy.
+
+\paragraph{Communication and deletion-object accounting}
+Let $n$ be node count, $r$ refresh epochs, and $m$ sensitive plaintext objects per node and epoch. In strict all-participant refresh, each sender sends a public commitment frame and a private subshare frame to each other node, yielding
+\[
+ M_{\mathrm{app}}=2rn(n-1)
+\]
+application frames. If the two frames for an ordered peer pair are counted as one logical interaction, the count is $rn(n-1)$; the conventions must not be conflated. For mean public/private frame lengths $b_{\mathrm{pub}}$ and $b_{\mathrm{priv}}$, including the application frame header,
+\[
+ B_{\mathrm{app}}=rn(n-1)(b_{\mathrm{pub}}+b_{\mathrm{priv}}).
+\]
+A public commitment contains $t+1$ group elements, so $b_{\mathrm{pub}}$ grows linearly with $t$: under fixed encoding the byte cost is $O(rn^2t)$ apart from context fields, and may be $O(rn^3)$ when $t=\Theta(n)$. The quadratic frame count is therefore not an unconditional quadratic byte bound. The formula counts the two refresh-data frame types. ESH leaves the lower-layer communication complexity unchanged and replaces $m$ separately deleted objects with an epoch-managed key and ciphertext; long-term keys support no per-epoch revocation.
+For $n=15,t=7,E=70,m=16$, all four policies have the same refresh-frame count. Per node, ESH reduces deletion-management objects from $Em$ to $E$; one long-term key covers all history but gives no per-epoch revocation.
+
+\subsection{RQ3: Recovery, availability, and crash behavior}
+Under the simulated delay distribution and 1\% independent loss, both waiting policies recorded zero successes at 25 and 50~ms. Strict all-sender waiting rarely completed at 100~ms. The ideal common-set policy succeeded in 0.0989 of trials at 100~ms and 0.9857 at 500~ms.
+
+In an earlier crash and rollback state-machine model, across 10,000 samples and seven abstract injection points, the two-slot model kept share, key, and epoch number from one complete state. It recovered to a newly committed epoch 2,795 times and entered a post-commit, pre-deletion window 1,368 times; a checksum-only profile permits complete-snapshot rollback, while the trusted monotonic-counter model rejects it. The earlier implementation campaign recorded 24/24 terminal-consistency paths. In the packaged experiment, six named persistence boundaries each receive three process-exit injections. The runner checks recovery against the last committed state in all 18 cases. The sampling unit here is a process exit at a designated program point.
+
+\subsection{RQ4: Archived endpoint evidence}
+Archived 20-VM relay batches completed 30 epochs at $(20,9)$; the Guomi
+batch has 20/20 Ready, EraseAck and post-commit status. Its median
+25,036.05 ms includes roughly 20 seconds of deliberate controller staggering.
+The R6 ledger covers 110 target slots. Of these, 108 have a formal execution
+with exit code 0. Baseline repetition 1 was marked passed after retrospective
+independent re-audit. Baseline repetition 2 remains formally unsuccessful
+after five exit-code-1 attempts. A separate final-state reevaluation of
+repetition 2 was accepted, but it was not a protocol execution and did not
+change that slot's formal verdict. The artifact supplies the attempt ledger in
+\path{evidence/fault-matrix/r6-attempts.csv}.
+
+\subsection{Named PSS instances and local controls}
+The two protocol instances have different trust models. BAPSS uses a
+trusted refresh authority, ideal authenticated private channels and a common
+commit barrier, and permits adaptive read-only
+boundary corruption in its ideal-channel safety theorem. The Pedersen handoff removes the refresh authority and
+allows Byzantine committee members to send arbitrary messages or veto a
+transition; its proof relies on ideal authenticated private links and
+consistent broadcast. Each committee fixes its controlled identities before its first handoff message and retains them on retries. The reference implementations exercise the resulting message and decision interfaces. On one eight-epoch storage trace both accounting labels select epochs 0 and 4. Decrypting their three distinct records and interpolating the decoded points recovers the fixture secret in each. Both labels use identical keys and ciphertexts. The protocol proofs are in \path{proof/barriered-active-pss.tex} and \path{proof/pedersen-handoff.tex}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Where commit decisions and seal inputs occur in the tested paths. Local checks validate the listed interfaces, not their deployment refinements.}
+\label{tab:path-correspondence}
+\begin{tabularx}{\textwidth}{@{}p{0.88in}XXX@{}}
+\toprule
+Path & Common decision and first seal input & Abort or retry residue & Checked output \\
+\midrule
+Post-certification store & The caller supplies an already-certified share; the store accepts it only after certificate verification. & A pre-commit exit recovers the previous committed state; after manifest commit, recovery selects the new state and resolves pending retirement. & Six persistence boundaries with three process exits each; all 18 recoveries match a complete committed state. \\
+Pedersen handoff & The common board outcome covers dealer commitment rows and unanimous READY. A receiver computes its candidate from verified openings; ESH seals only after the accepted certificate. & Abort retains the visible prefix and permitted openings, with no committed successor record. Retry uses fresh dealer randomness and an attempt-bound certificate. & One abort followed by one commit in the $n=7,t=2$ reference fixture; seven successor records sealed. Broadcast and private-channel refinement are not tested. \\
+BAPSS & The trusted authority certifies updates after participant acknowledgments; the local interface check separately appends the certificate to an in-memory common register. The prepared share enters the wrapper after certificate acceptance. & A partial prepare followed by a drop aborts all nodes and clears candidates; no automatic retry path is claimed. & Eight epochs, all ten threshold subsets, channel controls and adaptive-view enumeration pass in the local reference. \\
+Backup export gate & The gate decides over keys and ciphertexts in the databases supplied to one export call; all records were sealed earlier. & Refusal writes no archive. No approval ledger survives across calls or restarts. & Thirty paired SQLite jobs and all 32 key-generation subsets; separate partial calls pass, their union in one call is refused. \\
+Multi-VM relay & The available record is controller/supervisor classification plus endpoint status; packet-level common-decision behavior is not independently replayable from the archive. The batch does not isolate a first ESH seal input. & The attempt ledger preserves formal exits and reevaluation status, but full per-attempt network bundles are absent. & Twenty software endpoints, 30 epochs, and the summarized R6 slot ledger; no physical-domain inference. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussion and Limitations}
+Operational use integrates a restore catalog, usable-key inventory, node--epoch record identities, and the retirement deadline. The experiments measure logical database and file-tree recovery plus designated process-exit points under the local filesystem interface \cite{nisterase}. They do not measure cloud backup governance, managed KMS/HSM retirement, or physical media erasure. The 20-endpoint relay batches characterize software endpoints and do not sample independent physical fault domains.
+
+\section{Conclusion}
+After refresh, privacy depends on which nodes can still supply shares of the
+same epoch. ESH accounts for these nodes across the commit window and
+composes their exposure with an authenticated lower-layer PSS view under
+predeclared envelopes, simulatable leakage and effective key retirement.
+The two-slot protocol supplies a recoverable commit point. With identical
+ciphertexts and key availability, ordinary rotation and ESH yield the same
+reconstructible epochs. The additional result is a condition that relates
+persistent records, transition timing and the PSS threshold.
+
+\appendix
+\input{../proof/active-pss-interface.tex}
+\section{Communication and deployment contracts}\label{app:channels}
+In the Pedersen handoff, each receiver must see one common outcome for each dealer's commitment row and each receiver's READY bit. The protocol joins two disjoint committees. A receiver's signature authenticates its own bit but a faulty signer can sign two different bits. A synchronous authenticated broadcast protocol, such as Dolev--Strong \cite{dolevstrong}, could supply this public subroutine. Its rounds would have to cover the entire handoff roster (up to $2t$ corrupt identities across two committees), with a fixed sender, roster and attempt namespace per invocation. Common delivery or a common default is required before applying the unanimous READY rule. Private openings require confidential, authenticated point-to-point delivery with the declared omission deadlines. The executable reference takes these delivery results as inputs.
+
+\paragraph{A Pedersen handoff through one abort and one commit}
+Take two disjoint seven-member committees, $t=2$, with predeclared envelopes $A_e=\{O_1,O_2\}$ and $A_{e+1}=\{N_1,N_2\}$. Let $N_1$ follow the protocol and $N_2$ issue one complaint. In attempt 1, each old dealer broadcasts its coefficient commitments and privately sends each receiver its addressed opening. The common complaint causes an abort. The retained view includes public headers, READY or complaint bits, delivery outcomes and permitted private state, including openings already seen at designated receivers. The simulator retains this prefix. Epoch $e$ remains active, honest candidates are discarded, and this attempt produces zero committed successor records.
+
+Attempt 2 uses fresh dealer randomness, the same parent and the same envelopes. All receivers now announce READY for the common header. The certificate is the authenticated board decision bound to the session, parent epoch and digest, successor epoch, attempt 2, both rosters, ordered headers and decisions. Each honest receiver can compute its candidate from verified openings before READY. Once the certificate is accepted, the designated receiver $N_1$'s weighted sum $s_{N_1}^{(e+1)}=\sum_i\lambda_i U_i(1)$ is privately available to the wrapper for its first committed seal. The simulator computes that sum from the preserved attempt-2 incoming openings. The attempt-1 openings remain only in the retained abort prefix and are not reused as attempt-2 inputs. The proof's translation vanishes at designated receiver coordinates on each attempt, preserving those openings under either secret. An adversarial receiver controls its own record. Later authorized reads of an honest record use the cached ciphertext and matching key.
+
+Private links, a common broadcast outcome, and deadlines are communication premises. The commitment checks and interpolation give committed correctness under binding. The selective coupling supplies the early joint share view. In BAPSS the trusted authority and register instead allow sampling the entire envelope tuple at the barrier. In both instances ordinary epoch-key rotation already isolates per-key ciphertexts. ESH additionally specifies which node identities enter each epoch's exposure set across a transition and which certified state recovery may select.
+
+For BAPSS the trusted authority encrypts one fixed-length update for each recipient and signs its context and ciphertext. The receiver authenticates the signature, checks the epoch, decrypts, and acknowledges the digest of that update. For each recipient and attempt the reference samples separate 256-bit secrets for AES-GCM and READY HMAC. Swapping either role in the local control triggers rejection before commit. A transcript refinement still needs confidentiality for fixed-length encryptions, signature and MAC authentication, and collision resistance for certificate digests. The common register, protected provisioning, hidden transient keys at boundary reads, and barrier remain explicit interfaces. For a real stack, if its full transcript refines the ideal view within $\eta_b$ in world $b$, the composition pays $\eta_0+\eta_1$ by the triangle inequality. Our executions supply no estimate of either distance.
+
+\paragraph{Concrete ideal-channel corollary}
+Consider the barriered Shamir instance with an honest authority, a single append-only commit register and private channels whose tokens reveal only public lengths, context and delivery outcomes. Within each committee the nodes have distinct nonzero evaluation coordinates. Within a stable epoch the cumulative number of distinct nodes read across all boundary visits is at most $t$. During refresh the barrier excludes such reads, and an abort restores the previous committed sharing. For the history corollary take every epoch sharing the challenge secret as a target. Fix the envelopes before the challenge, restrict all share and key disclosures to them and assume the wrapper and retirement premises of Theorem~\ref{thm:active-pss-esh}. Then the lower-layer term in that theorem is zero.
+
+To see why, let $a_e$ be the $t$ nonconstant coefficients. An accepted, privately sampled uniform refresh increment makes the next $a_{e+1}$ uniform conditional on the preceding prefix. The ideal network's pre-commit delivery decisions see only plaintext-independent tokens. For a fixed envelope the evaluations on its distinct nonzero coordinates are jointly uniform for every secret by the Vandermonde rank argument. At the first seal of a committed epoch, the simulator therefore samples all its envelope entries privately and caches them. A subsequent legal read returns the cached entry. In the ideal interface the certificate identifies opaque update tokens with public context. The register supplies the same public decision, and an aborted attempt leaves the cache for the active epoch in place. This supplies the required causal joint interface and leaves the two AEAD replacements and per-world bad-event terms in the bound. The lower-layer calculation also handles a node chosen after an earlier reply. Specifically, given $k<t$ distinct readings, a new evaluation imposes an independent $(k+1)$st equation and is uniform conditional on the prefix. The small-field check exhausts all $7^3$ choices of secret and coefficients over $\mathbb F_7$ and compares complete transcript multiplicities with a simulator for each secret. Its second query depends on the first answer and the trace includes early stopping or a cached reread after a retry. The ESH ciphertext hybrid still uses fixed envelopes.
+
+\paragraph{Interpreting the backup result}
+For a specified restore catalog $C$, count distinct nodes of epoch $e$ for which $C$ supplies both an authentic ciphertext and a usable key. The SQL experiment reads the retained tables and checks the recovered secret against an independently stored digest. An omitted backup can change this count from zero to five without any change to the current vault. A local export gate intersects ciphertext and key identifiers across every database requested for export. It wrote the post-retirement archive in all 30 jobs and refused the two-backup archive in all 30. A separate boundary control reopened an exported archive with two readable nodes and blocked a catalog that added a third distinct node. The earlier backup remained independently readable after the narrower export was allowed. The gate evaluates logical row visibility in the supplied catalog. Deployment calibration adds an independently reconciled inventory of key exports, backup generations, and restore permissions under a fixed sampling unit and retirement deadline.
+
+\section{Ethical Considerations}
+The local backup experiment uses generated shares, temporary databases and known-answer checks. Its release contains counts and configuration descriptions. It contains no participant records, production keys or backup images. The archived endpoint evidence is reported in aggregate.
+
+\section{Open Science}
+The review artifact is distributed as \path{ESH-review-artifact.zip}. Its root README maps results to replay commands and outputs. The archive contains the compact manuscript, protocol proofs, the runner and fixed-seed reference data. Verify the inventory with \texttt{python -B verify\_manifest.py --strict}, then run \texttt{python -B run\_checks.py --output} followed by a new directory name. The file \path{evidence/archived-measurements.md} records the aggregation units of the historical storage and timing results. The current proof sources are in \path{proof/}. The 25 steps include the paired 40-configuration version comparison, the handoff retry fixture, the SQL backup experiment, the concrete interface harness, and the 32-catalog backup-generation matrix. The per-trial pairing is summarized in \path{evidence/model-revision/paired.json}. The archive includes the pinned dependencies list, synthetic input generators and expected outcomes. Fresh encryption keys change ciphertext digests between runs. The R6 slot ledger is included; full historical per-attempt network bundles are unavailable.
+\begin{thebibliography}{99}
+\bibitem{shamir} A. Shamir. How to share a secret. \emph{Communications of the ACM}, 22(11):612--613, 1979. \url{https://doi.org/10.1145/359168.359176}.
+\bibitem{ostrovsky} R. Ostrovsky and M. Yung. How to withstand mobile virus attacks (extended abstract). In \emph{ACM PODC}, pages 51--59, 1991. \url{https://doi.org/10.1145/112600.112605}.
+\bibitem{herzberg} A. Herzberg, S. Jarecki, H. Krawczyk, and M. Yung. Proactive secret sharing or: How to cope with perpetual leakage. In \emph{CRYPTO}, pages 339--352, 1995. \url{https://doi.org/10.1007/3-540-44750-4_27}.
+\bibitem{apss} L. Zhou, F. B. Schneider, and R. van Renesse. APSS: Proactive secret sharing in asynchronous systems. \emph{ACM Transactions on Information and System Security}, 8(3):259--286, 2005. \url{https://doi.org/10.1145/1085126.1085127}.
+\bibitem{mpss} D. A. Schultz, B. Liskov, and M. Liskov. MPSS: Mobile proactive secret sharing. \emph{ACM Transactions on Information and System Security}, 13(4):34:1--34:32, 2010. \url{https://doi.org/10.1145/1880022.1880028}.
+\bibitem{churp} S. K. D. Maram, F. Zhang, L. Wang, A. Low, Y. Zhang, A. Juels, and D. Song. CHURP: Dynamic-committee proactive secret sharing. In \emph{ACM CCS}, pages 2369--2386, 2019. \url{https://doi.org/10.1145/3319535.3363203}.
+\bibitem{cobra} R. Vassantlal, E. Alchieri, B. Ferreira, and A. Bessani. COBRA: Dynamic proactive secret sharing for confidential BFT services. In \emph{IEEE Symposium on Security and Privacy}, pages 1335--1353, 2022. \url{https://doi.org/10.1109/sp46214.2022.9833658}.
+\bibitem{hbacss} T. Yurek, L. Luo, J. Fairoze, A. Kate, and A. Miller. hbACSS: How to robustly share many secrets. In \emph{NDSS}, 2022. \url{https://doi.org/10.14722/ndss.2022.23120}.
+\bibitem{bingo} I. Abraham, P. Jovanovic, M. Maller, S. Meiklejohn, and G. Stern. Bingo: Adaptivity and asynchrony in verifiable secret sharing and distributed key generation. In \emph{CRYPTO}, pages 39--70, 2023. \url{https://doi.org/10.1007/978-3-031-38557-5_2}.
+\bibitem{fluidmpc} A. R. Choudhuri, A. Goel, M. Green, A. Jain, and G. Kaptchuk. Fluid MPC: Secure multiparty computation with dynamic participants. In \emph{CRYPTO}, pages 94--123, 2021. \url{https://doi.org/10.1007/978-3-030-84245-1_4}.
+\bibitem{yoso} C. Gentry, S. Halevi, H. Krawczyk, B. Magri, J. B. Nielsen, T. Rabin, and S. Yakoubov. YOSO: You Only Speak Once. In \emph{CRYPTO}, pages 64--93, 2021. \url{https://doi.org/10.1007/978-3-030-84245-1_3}.
+\bibitem{lemans} R. Rachuri and P. Scholl. Le Mans: Dynamic and fluid MPC for dishonest majority. In \emph{CRYPTO}, pages 719--749, 2022. \url{https://doi.org/10.1007/978-3-031-15802-5_25}.
+\bibitem{tcaas} F. Benhamouda, S. Halevi, H. Krawczyk, A. Miao, and T. Rabin. Threshold cryptography as a service (in the multiserver and YOSO models). In \emph{ACM CCS}, pages 323--336, 2022. \url{https://doi.org/10.1145/3548606.3559397}.
+\bibitem{pedersen} T. P. Pedersen. Non-interactive and information-theoretic secure verifiable secret sharing. In \emph{CRYPTO}, pages 129--140, 1991. \url{https://doi.org/10.1007/3-540-46766-1_9}.
+\bibitem{schnorr} C.-P. Schnorr. Efficient identification and signatures for smart cards. In \emph{CRYPTO}, pages 239--252, 1989. \url{https://doi.org/10.1007/0-387-34805-0_22}.
+\bibitem{fiat} A. Fiat and A. Shamir. How to prove yourself: Practical solutions to identification and signature problems. In \emph{CRYPTO}, pages 186--194, 1986. \url{https://doi.org/10.1007/3-540-47721-7_12}.
+\bibitem{pointchevalstern} D. Pointcheval and J. Stern. Security arguments for digital signatures and blind signatures. \emph{Journal of Cryptology}, 13(3):361--396, 2000. \url{https://doi.org/10.1007/s001450010003}.
+\bibitem{multiuseraead} M. Bellare and B. Tackmann. The multi-user security of authenticated encryption: AES-GCM in TLS 1.3. In \emph{CRYPTO}, pages 247--276, 2016. \url{https://doi.org/10.1007/978-3-662-53018-4_10}.
+\bibitem{nistgcm} M. Dworkin. Recommendation for block cipher modes of operation: Galois/Counter Mode (GCM) and GMAC. NIST Special Publication 800-38D, 2007. \url{https://doi.org/10.6028/NIST.SP.800-38D}.
+\bibitem{nisterase} R. Chandramouli and E. Hibbard. Guidelines for media sanitization. NIST Special Publication 800-88 Revision 2, 2025. \url{https://doi.org/10.6028/NIST.SP.800-88r2}.
+\bibitem{perlman} R. Perlman. File system design with assured delete. In \emph{IEEE Security in Storage Workshop}, pages 83--88, 2005. \url{https://doi.org/10.1109/SISW.2005.5}.
+\bibitem{versionfs} R. Burns, Z. N. J. Peterson, G. Ateniese, and S. Bono. Verifiable audit trails for a versioning file system. In \emph{ACM Workshop on Storage Security and Survivability (StorageSS)}, pages 44--50, 2005. \url{https://doi.org/10.1145/1103780.1103787}.
+\bibitem{imperfectshred} R. Canetti, D. Eiger, S. Goldwasser, and D.-Y. Lim. How to protect yourself without perfect shredding. In \emph{ICALP}, pages 511--523, 2008. \url{https://doi.org/10.1007/978-3-540-70583-3_42}.
+\bibitem{forwardpke} R. Canetti, S. Halevi, and J. Katz. A forward-secure public-key encryption scheme. In \emph{EUROCRYPT}, pages 255--271, 2003. \url{https://doi.org/10.1007/3-540-39200-9_16}.
+\bibitem{memoir} B. Parno, J. R. Lorch, J. R. Douceur, J. Mickens, and J. M. McCune. Memoir: Practical state continuity for protected modules. In \emph{IEEE Symposium on Security and Privacy}, pages 379--394, 2011. \url{https://doi.org/10.1109/SP.2011.38}.
+\bibitem{pvssstd} N.-M. Pham, K. Nguyen, W. Susilo, and K. Nguyen-An. Publicly verifiable secret sharing: Generic constructions and lattice-based instantiations in the standard model. \emph{Computer Standards \& Interfaces}, 96:104090, 2026. \url{https://doi.org/10.1016/j.csi.2025.104090}.
+\bibitem{certdel} J. Bartusek and J. Raizes. Secret sharing with certified deletion. In \emph{CRYPTO}, pages 184--214, 2024. \url{https://doi.org/10.1007/978-3-031-68394-7_7}.
+\bibitem{certden} J. Bartusek and D. Khurana. Cryptography with certified deletion. In \emph{CRYPTO}, pages 192--223, 2023. \url{https://doi.org/10.1007/978-3-031-38554-4_7}.
+\bibitem{keylease} F. Kitagawa, T. Morimae, and T. Yamakawa. A simple framework for secure key leasing. In \emph{EUROCRYPT}, pages 217--247, 2025. \url{https://doi.org/10.1007/978-3-031-91131-6_8}.
+\bibitem{iotdelete} N. Y. Ahn and D. H. Lee. IoT security: On-chip secure deletion scheme using ECC modulation in IoT appliances. \emph{Computers \& Security}, 133:103422, 2023. \url{https://doi.org/10.1016/j.cose.2023.103422}.
+\bibitem{ghostvectors} C. Chakraborttii, J. Garc\'{i}a Alvarado, S. Abdulofizova, T. Wabelo, and S. Dwivedi. Ghost Vectors: Storage-Layer Reconstruction and Cryptographic Erasure in Cloud Vector Databases. In \emph{Proceedings of the 2026 ACM Symposium on Cloud Computing}, volume 2, pages 50--63, 2026. \url{https://doi.org/10.1145/3828161.3857851}.
+\bibitem{oadpss} B. Hu, J. Liu, Z. Lu, Q. Tang, Z. Xiang, and Z. Zhang. Optimistic asynchronous dynamic-committee proactive secret sharing. In \emph{2026 IEEE Symposium on Security and Privacy}, pages 3204--3222, 2026. \url{https://doi.org/10.1109/sp63933.2026.00243}.
+\bibitem{honeybadger} T. Yurek, Z. Xiang, Y. Xia, and A. Miller. Long Live The Honey Badger: Robust asynchronous DPSS and its applications. In \emph{32nd USENIX Security Symposium}, pages 5413--5430, 2023. \url{https://www.usenix.org/conference/usenixsecurity23/presentation/yurek}.
+\bibitem{teerex} M. Brandenburger, C. Cachin, M. Lorenz, and R. Kapitza. Rollback and forking detection for trusted execution environments using lightweight collective memory. In \emph{IEEE/IFIP International Conference on Dependable Systems and Networks (DSN)}, pages 157--168, 2017. \url{https://doi.org/10.1109/dsn.2017.45}.
+\bibitem{rollbaccine} D. C. Y. Chu, A. Balasubramanian, D. Bao, N. Crooks, H. Howard, L. Katahanas, and S. Ponnapalli. Rollbaccine: Herd immunity against storage rollback attacks in TEEs. \emph{Proceedings of the ACM on Management of Data}, 4(1):1--27, 2026. \url{https://doi.org/10.1145/3786693}.
+\bibitem{rebound} Q. Burke, A. Vahldiek-Oberwagner, M. Swift, and P. McDaniel. It's a feature, not a bug: Secure and auditable state rollback for confidential cloud applications. In \emph{IEEE Symposium on Security and Privacy}, pages 2076--2095, 2026. \url{https://doi.org/10.1109/sp63933.2026.00148}.
+\bibitem{chimera} A. P. P. Hartono, A. Brito, and C. Fetzer. CRISP: Confidentiality, rollback, and integrity storage protection for confidential cloud-native computing. In \emph{IEEE International Conference on Cloud Computing (CLOUD)}, pages 141--152, 2024. \url{https://doi.org/10.1109/cloud62652.2024.00026}.
+\bibitem{elephantdp} J. Jin, C. Chuengsatiansup, T. Murray, B. I. P. Rubinstein, Y. Yarom, and O. Ohrimenko. Elephants do not forget: Differential privacy with state continuity for privacy budget. In \emph{ACM CCS}, pages 1909--1923, 2024. \url{https://doi.org/10.1145/3658644.3670281}.
+\bibitem{sokdelete} J. Reardon, D. Basin, and S. Capkun. SoK: Secure Data Deletion. IEEE Symposium on Security and Privacy, pages 301--315, 2013. \url{https://doi.org/10.1109/SP.2013.28}.
+\bibitem{mediadelete} J. Reardon, H. Ritzdorf, D. Basin, and S. Capkun. Secure data deletion from persistent media. ACM CCS, pages 271--284, 2013. \url{https://doi.org/10.1145/2508859.2516699}.
+\bibitem{dolevstrong} D. Dolev and H. R. Strong. Authenticated algorithms for Byzantine agreement. \emph{SIAM Journal on Computing}, 12(4):656--666, 1983. \url{https://doi.org/10.1137/0212045}.
+\end{thebibliography}
+\end{document}

@@ -1,6 +1,7 @@
 """Executable checks for the distributed Pedersen handoff instance."""
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import random
@@ -9,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "artifact/code"))
+from core.active_pss_wrapper import ActivePSSView, _aad, simulate_esh_wrapper
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from core.pedersen_handoff import Group, deal, genesis, handoff, weights
 
 
@@ -40,6 +43,54 @@ def reconstruct(points):
                 denominator = denominator * (x_i - x_j) % Q
         total = (total + share * numerator * pow(denominator, -1, Q)) % Q
     return total
+
+
+def retry_and_seal(header, shares):
+    parent = hashlib.sha256(json.dumps(header).encode()).hexdigest()
+    transcript = []
+    old_roster = tuple(f'O{x}' for x in range(1, N+1))
+    new_roster = tuple(f'N{x}' for x in range(1, N+1))
+    for attempt in (1, 2):
+        rows = build_rows(header, shares, seed=attempt + 20)
+        complaint = (2,) if attempt == 1 else ()
+        outcome = handoff(GROUP, header, rows, T, complain=complaint)
+        entry = dict(session='retry-fixture', parent_epoch=0, parent_digest=parent,
+                     epoch=1, attempt=attempt, dealers=old_roster, receivers=new_roster,
+                     headers=[row[0] for row in rows],
+                     ready=[i not in complaint for i in range(1, N+1)])
+        transcript.append(entry)
+        if attempt == 1:
+            assert outcome is None
+            continue
+        assert outcome is not None
+        _, points = outcome
+        lambdas = weights(range(1, N+1), Q)
+        private_port = { (1,y-1): bytes([sum(l * row[1][y-1][0]
+                         for l, row in zip(lambdas,rows,strict=True)) % Q])
+                         for y in (1,2) }
+        assert all(private_port[1,y-1] == bytes([points[y-1][0]]) for y in (1,2))
+        def digest(board):
+            return hashlib.sha256(json.dumps(board, sort_keys=True,
+                                  separators=(',',':')).encode()).hexdigest()
+        cert = dict(epoch=1, sender_set=tuple(range(N)), digest=digest(entry))
+        verify = lambda c: all(entry['ready']) and c == cert
+        assert not verify(dict(cert, digest=digest(transcript[0])))
+        view = ActivePSSView('retry-fixture', N, (1,), tuple(transcript),
+                             (cert,), private_port, {})
+        wrapped = simulate_esh_wrapper(view,{1:{0,1}},verify,threshold=T,record_length=1)
+        assert wrapped['lower_transcript'] == tuple(transcript)
+        assert len(wrapped['receipts']) == 1 and len(wrapped['records']) == N
+        sealed = wrapped['records'][0]['ciphertext']
+        opened = AESGCM(wrapped['permitted_key_replies'][(1,0)]).decrypt(
+            sealed[:12],sealed[12:],_aad('retry-fixture',0,1,cert['digest']))
+        assert opened == private_port[(1,0)]
+        return dict(old_envelope=['O1','O2'],new_envelope=['N1','N2'],
+                    attempts=[dict(id=1,ready=False,board_digest=digest(transcript[0])),
+                              dict(id=2,ready=True,board_digest=cert['digest'])],
+                    sealed_successor_records=len(wrapped['records']),
+                    accepted_receipts=len(wrapped['receipts']),private_port_matches_opening=True,
+                    scope='in-memory board and sample-view wrapper; generated fixture')
+    raise AssertionError('expected a committed retry')
 
 
 def main(output):
@@ -109,6 +160,7 @@ def main(output):
                              if point is not None)[:T+1]) != 7
     assert len(weights(range(1, N + 1), Q)) == N
     record = {
+        "retry_sealing_trace": retry_and_seal(header, shares),
         "protocol": "distributed Pedersen handoff with unanimous READY/abort",
         "parameters": {"p": P, "q": Q, "n": N, "t": T},
         "all_honest_commit_and_opening_checks": True,

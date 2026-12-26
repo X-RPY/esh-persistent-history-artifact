@@ -1,0 +1,24 @@
+{
+  "private_channel": {
+    "messages": 2,
+    "replay_rejected": true,
+    "context_and_tamper_rejected": true,
+    "nonce_reuse_rejected": true
+  },
+  "append_only_register": {
+    "entries": 2,
+    "chain_verified": true,
+    "duplicate_skip_parent_rejected": true
+  },
+  "retirement_monitor": {
+    "managed_key_retired": true,
+    "residual_copy_detected": true
+  },
+  "protocol_hooks": {
+    "bapss_refresh_accepted": true,
+    "register_commit_verified": true,
+    "bapss_view_to_esh_wrapper_bridge": true,
+    "pedersen_in_memory_message_fixture_accepted": true
+  },
+  "scope": "local concrete interface harness; no network, hardware, cloud, or physical-erasure claim"
+}

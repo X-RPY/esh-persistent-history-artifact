@@ -9,6 +9,7 @@
     "persistent_bytes": 19221,
     "commit_receipts": 40,
     "all_receipts_epoch_bound": true,
+    "known_answer_reconstructions": 2,
     "decryptable_node_sets": {
       "0": [
         0,
@@ -51,6 +52,7 @@
     "persistent_bytes": 19221,
     "commit_receipts": 40,
     "all_receipts_epoch_bound": true,
+    "known_answer_reconstructions": 2,
     "decryptable_node_sets": {
       "0": [
         0,
@@ -90,7 +92,7 @@
     "decryptable node sets",
     "threshold-crossing epochs"
   ],
-  "shared_trace_sha256": "53fa78429a521705bf22937f16f8ce1d83a9d106162706bb8f792c04ceb8ad90",
+  "shared_trace_sha256": "b0da419ade395b3950687ae777281b264e1ccbebd2cacf29954e6ba66ffbe289",
   "conclusion": "This control finds no confidentiality separation under equal key access. ESH contributes explicit epoch-indexed exposure classification, not stronger encryption.",
-  "source_sha256": "ae58e3f382ee07e886aa063797793d38c6305fcf811cc2456bf4657869e7d9bf"
+  "source_sha256": "72565ebab639bcafea290a6a00b3dfcd37203c4933716946115c64526b7962da"
 }

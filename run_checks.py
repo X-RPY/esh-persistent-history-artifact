@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -16,6 +17,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     out = args.output.resolve()
+    if not __debug__ or os.environ.get('PYTHONOPTIMIZE') not in (None, '', '0'):
+        parser.error('run the replay with Python assertions enabled')
     out.mkdir(parents=True, exist_ok=False)
     a = ROOT / 'artifact'
     commands = [
@@ -32,9 +35,16 @@ def main():
         ('passive-instance', ['-B', str(ROOT/'tests/check_passive_instance.py'), str(out/'passive-instance.json')]),
         ('linear-exposure', ['-B', str(ROOT/'tests/check_linear_exposure.py'), str(out/'linear-exposure.json')]),
         ('exposure-bounds', ['-B', str(ROOT/'tests/check_exposure_bounds.py'), str(out/'exposure-bounds.json')]),
+        ('security-model-semantics', ['-B', str(ROOT/'tests/check_security_model_semantics.py')]),
+        ('concrete-interfaces', ['-B', str(ROOT/'tests/check_concrete_interfaces.py'), str(out/'concrete-interfaces.json')]),
+        ('exact-campaign', ['-B', str(ROOT/'tests/check_campaign_probability.py'), str(out/'exact-campaign.json')]),
+        ('fault-matrix-summary', ['-B', str(ROOT/'tests/check_fault_matrix_summary.py')]),
         ('same-contract', ['-B', str(ROOT/'tests/check_same_contract.py'), str(out/'same-contract')]),
+        ('backup-scope', ['-B', str(ROOT/'tests/check_backup_scope.py'), str(out/'backup-scope.json')]),
+        ('backup-generation-matrix', ['-B', str(ROOT/'tests/check_backup_generation_matrix.py'), str(out/'backup-generation-matrix.json')]),
         ('profile-s', ['-B', str(a/'code/experiments/profile_s_prototype.py'), '--output', str(out/'profile-s'), '--epochs', '8', '--nodes', '5', '--threshold', '2', '--takeover-epoch', '3']),
         ('profile-s-check', ['-B', str(a/'check-profile-s-result.py'), str(out/'profile-s/profile-s-prototype.json')]),
+        ('model-revision', ['-B', str(ROOT/'tests/check_model_revision.py'), str(out/'model-revision.json')]),
         ('security-matrix', ['-B', str(a/'code/experiments/security_model.py'), '--trials', '10000', '--seed', '20260819', '--full-exposure', '--transition-window', '--output', str(out/'security')]),
         ('security-check', ['-B', str(a/'check-security-model.py'), str(out/'security/security.csv'), str(out/'security/security_meta.json')]),
     ]

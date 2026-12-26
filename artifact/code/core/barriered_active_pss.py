@@ -25,6 +25,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
+@dataclass(frozen=True, repr=False)
+class ChannelKeys:
+    encryption: bytes
+    acknowledgment: bytes
+
+
 class ProtocolError(ValueError):
     """Raised when an update, acknowledgment, or certificate is invalid."""
 
@@ -124,7 +130,7 @@ class BarrieredPSSNode:
         self._candidate_epoch: int | None = None
         self._candidate_digest: str | None = None
 
-    def prepare(self, envelope: UpdateEnvelope, channel_key: bytes,
+    def prepare(self, envelope: UpdateEnvelope, channel_key: ChannelKeys,
                 session: str) -> bytes:
         if self._candidate is not None:
             raise ProtocolError("an update is already prepared")
@@ -135,10 +141,10 @@ class BarrieredPSSNode:
         if not _verify_signature(self.authority_public_key,
                                  envelope.signature, envelope.signed_body()):
             raise ProtocolError("update signature rejected")
-        if len(channel_key) != 32 or len(envelope.nonce) != 12:
+        if len(channel_key.encryption) != 32 or len(channel_key.acknowledgment) != 32 or len(envelope.nonce) != 12:
             raise ProtocolError("invalid private-channel parameters")
         try:
-            plaintext = AESGCM(channel_key).decrypt(
+            plaintext = AESGCM(channel_key.encryption).decrypt(
                 envelope.nonce, envelope.ciphertext,
                 _aad(session, self.epoch, self.node_id))
         except InvalidTag as exc:
@@ -152,7 +158,7 @@ class BarrieredPSSNode:
         self._candidate_epoch = envelope.to_epoch
         self._candidate_digest = _digest(envelope.signed_body() + envelope.signature)
         # This acknowledgment travels privately to the trusted authority.
-        return hmac.digest(channel_key, _canonical({
+        return hmac.digest(channel_key.acknowledgment, _canonical({
             "kind": "ready", "session": session,
             "epoch": envelope.to_epoch, "node": self.node_id,
             "update_digest": self._candidate_digest,
@@ -254,10 +260,10 @@ class BarrieredRefreshAuthority:
         envelopes = []
         channel_keys = []
         for node in range(self.node_count):
-            key = self._token_bytes(32)
+            key = ChannelKeys(self._token_bytes(32), self._token_bytes(32))
             nonce = self._token_bytes(12)
             delta = _evaluate(polynomial, node + 1, self.modulus)
-            ciphertext = AESGCM(key).encrypt(
+            ciphertext = AESGCM(key.encryption).encrypt(
                 nonce, delta.to_bytes(32, "big"), _aad(session, from_epoch, node))
             unsigned = UpdateEnvelope(session, from_epoch, from_epoch + 1,
                                       node, nonce, ciphertext, b"")
@@ -271,7 +277,7 @@ class BarrieredRefreshAuthority:
 
     def finalize(self, session: str, from_epoch: int,
                  envelopes: tuple[UpdateEnvelope, ...],
-                 channel_keys: tuple[bytes, ...],
+                 channel_keys: tuple[ChannelKeys, ...],
                  acknowledgments: tuple[bytes, ...]) -> CommitCertificate:
         if not (len(envelopes) == len(channel_keys) == len(acknowledgments)
                 == self.node_count):
@@ -284,7 +290,7 @@ class BarrieredRefreshAuthority:
                     or envelope.to_epoch != from_epoch + 1):
                 raise ProtocolError("update set is not the canonical participant set")
             expected_digest = _digest(envelope.signed_body() + envelope.signature)
-            expected_ack = hmac.digest(key, _canonical({
+            expected_ack = hmac.digest(key.acknowledgment, _canonical({
                 "kind": "ready", "session": session,
                 "epoch": from_epoch + 1, "node": node,
                 "update_digest": expected_digest,

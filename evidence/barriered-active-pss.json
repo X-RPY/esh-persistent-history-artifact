@@ -1,4 +1,17 @@
 {
+  "key_roles": {
+    "wrong_encryption_key_rejected": true,
+    "wrong_ready_key_rejected": true
+  },
+  "within_epoch_prefixes": {
+    "field": 7,
+    "threshold": 2,
+    "secrets": 7,
+    "real_assignments": 343,
+    "ideal_assignments": 49,
+    "distinct_transcripts": 43,
+    "stopped_assignments_per_secret": 7
+  },
   "protocol": "Barriered authenticated-channel Shamir PSS (BAPSS)",
   "model": "trusted refresh authority; private authenticated channels; active network; epoch-boundary read-only mobile corruption",
   "cryptography_executed": [

@@ -1,4 +1,30 @@
 {
+  "retry_sealing_trace": {
+    "old_envelope": [
+      "O1",
+      "O2"
+    ],
+    "new_envelope": [
+      "N1",
+      "N2"
+    ],
+    "attempts": [
+      {
+        "id": 1,
+        "ready": false,
+        "board_digest": "148c911313e83aba708d64c55922dd6225b425371c869744cfeb1743e41770cd"
+      },
+      {
+        "id": 2,
+        "ready": true,
+        "board_digest": "cb06f711a7af93c72aa80a67a8eeaa66cde363417eef6761b5f9bd26f60b1897"
+      }
+    ],
+    "sealed_successor_records": 7,
+    "accepted_receipts": 1,
+    "private_port_matches_opening": true,
+    "scope": "in-memory board and sample-view wrapper; generated fixture"
+  },
   "protocol": "distributed Pedersen handoff with unanimous READY/abort",
   "parameters": {
     "p": 23,

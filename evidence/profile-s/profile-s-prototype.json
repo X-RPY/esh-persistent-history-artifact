@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-12T21:16:52+0800",
+  "generated_at": "2026-12-22T09:55:17+0800",
   "python": "3.14.7",
   "summary": {
     "colocated_reconstructed": 4,
     "separated_reconstructed": 0,
     "shared_volume_reconstructed": 4,
     "epochs_available_at_takeover": 4,
-    "separation_is_the_whole_difference": true
+    "takeover_inclusive": true
   },
   "layouts": [
     {
@@ -16,7 +16,7 @@
       "threshold": 2,
       "takeover_epoch": 3,
       "snapshots_taken": 4,
-      "elapsed_s": 0.417,
+      "elapsed_s": 0.444,
       "separated": false,
       "vault_entries_after_run": [
         1,
@@ -26,6 +26,7 @@
         1
       ],
       "snapshot": {
+        "known_answer_subsets": 40,
         "snapshots": 4,
         "records_seen": 50,
         "epochs_with_any_decryptable_share": [
@@ -40,7 +41,7 @@
           2,
           3
         ],
-        "decryptable_shares": 12,
+        "decryptable_shares": 20,
         "epochs_available_at_takeover": 4
       },
       "claims": {
@@ -56,7 +57,7 @@
       "threshold": 2,
       "takeover_epoch": 3,
       "snapshots_taken": 4,
-      "elapsed_s": 0.384,
+      "elapsed_s": 0.394,
       "separated": true,
       "vault_entries_after_run": [
         1,
@@ -66,6 +67,7 @@
         1
       ],
       "snapshot": {
+        "known_answer_subsets": 0,
         "snapshots": 4,
         "records_seen": 50,
         "epochs_with_any_decryptable_share": [],
@@ -86,7 +88,7 @@
       "threshold": 2,
       "takeover_epoch": 3,
       "snapshots_taken": 4,
-      "elapsed_s": 0.428,
+      "elapsed_s": 0.446,
       "separated": true,
       "vault_entries_after_run": [
         1,
@@ -96,6 +98,7 @@
         1
       ],
       "snapshot": {
+        "known_answer_subsets": 40,
         "snapshots": 4,
         "records_seen": 50,
         "epochs_with_any_decryptable_share": [
@@ -110,7 +113,7 @@
           2,
           3
         ],
-        "decryptable_shares": 12,
+        "decryptable_shares": 20,
         "epochs_available_at_takeover": 4
       },
       "claims": {
@@ -121,7 +124,7 @@
     }
   ],
   "limitations": [
-    "The adversary is given one snapshot of the directories named by the layout; it never reads the live system.",
+    "The restore reads the directory copies for epochs zero through takeover inclusive.",
     "Key deletion is a filesystem unlink; the run says nothing about flash remanence, journal retention, or copy-on-write snapshots.",
     "A separated vault is a second directory on the same host, not a second physical device or a KMS/HSM.",
     "No audit payload confidentiality is claimed; records carry a fixed field set."

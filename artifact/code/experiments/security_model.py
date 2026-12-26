@@ -91,7 +91,8 @@ class BatchOutcome:
     """一批独立试验的失陷标记和观测统计。"""
 
     compromised: NDArray[np.bool_]
-    first_success_epoch: NDArray[np.int64]
+    first_compromise_discovery_epoch: NDArray[np.int64]
+    first_compromised_target_epoch: NDArray[np.int64]
     distinct_nodes_observed: NDArray[np.int64]
 
 
@@ -143,21 +144,17 @@ def simulate_batch(
         config.node_count,
         config.corruptions_per_attack,
     )
-    # Cumulative corruption is correct for plaintext and long-term-key
-    # baselines. Epoch keys need the first observation time: a node corrupted
-    # in epoch e can expose a residual key from an earlier epoch, but cannot
-    # reveal a key generated in epoch e or any later epoch.
+    # A failed retirement leaves the key readable on every subsequent visit.
     corrupted_nodes = np.zeros((trials, config.node_count), dtype=np.bool_)
-    first_observed_epoch = np.full(
-        (trials, config.node_count), config.epochs + 1, dtype=np.int64
-    )
+    last_observed_epoch = np.full((trials, config.node_count), -1, dtype=np.int64)
     active_shares: NDArray[np.bool_] | None = None
     if config.include_active_share_observations:
         active_shares = np.zeros(
             (trials, config.epochs, config.node_count), dtype=np.bool_
         )
     compromised = np.zeros(trials, dtype=np.bool_)
-    first_success = np.full(trials, -1, dtype=np.int64)
+    first_discovery = np.full(trials, -1, dtype=np.int64)
+    first_target = np.full(trials, -1, dtype=np.int64)
 
     residual_keys: NDArray[np.bool_] | None = None
     if policy == "epoch_key_rotation" and (
@@ -180,9 +177,7 @@ def simulate_batch(
         for column in range(config.corruptions_per_attack):
             corrupted_nodes[trial_indices, selected[:, column]] = True
             selected_nodes = selected[:, column]
-            first_observed_epoch[trial_indices, selected_nodes] = np.minimum(
-                first_observed_epoch[trial_indices, selected_nodes], current_epoch
-            )
+            last_observed_epoch[trial_indices, selected_nodes] = current_epoch
             if active_shares is not None:
                 active_shares[trial_indices, current_epoch, selected[:, column]] = True
                 if config.transition_window and current_epoch > 0:
@@ -190,13 +185,11 @@ def simulate_batch(
 
         if policy in {"plaintext_history", "long_term_key"}:
             newly_compromised = corrupted_nodes.sum(axis=1) >= config.threshold + 1
-            candidate_epoch = np.full(trials, current_epoch, dtype=np.int64)
+            candidate_epoch = np.zeros(trials, dtype=np.int64)
         elif residual_keys is not None or active_shares is not None:
             if residual_keys is not None:
                 key_epochs = np.arange(current_epoch + 1, dtype=np.int64)[None, :, None]
-                observed_after_key = (
-                    first_observed_epoch[:, None, :] > key_epochs
-                ) & (first_observed_epoch[:, None, :] <= current_epoch)
+                observed_after_key = last_observed_epoch[:, None, :] > key_epochs
                 exposure = (
                     residual_keys[:, : current_epoch + 1, :]
                     & observed_after_key
@@ -207,11 +200,6 @@ def simulate_batch(
                 )
             if active_shares is not None:
                 active = active_shares[:, :current_epoch + 1, :]
-                if exposure.shape[1] < active.shape[1]:
-                    exposure = np.concatenate(
-                        [exposure, np.zeros((trials, 1, config.node_count), dtype=np.bool_)],
-                        axis=1,
-                    )
                 exposure = exposure | active
             readable_counts = np.count_nonzero(exposure, axis=2)
             success_by_epoch = readable_counts >= config.threshold + 1
@@ -226,12 +214,14 @@ def simulate_batch(
             candidate_epoch = np.full(trials, -1, dtype=np.int64)
 
         first_hit = newly_compromised & ~compromised
-        first_success[first_hit] = candidate_epoch[first_hit]
+        first_discovery[first_hit] = current_epoch
+        first_target[first_hit] = candidate_epoch[first_hit]
         compromised |= newly_compromised
 
     return BatchOutcome(
         compromised=compromised,
-        first_success_epoch=first_success,
+        first_compromise_discovery_epoch=first_discovery,
+        first_compromised_target_epoch=first_target,
         distinct_nodes_observed=corrupted_nodes.sum(axis=1),
     )
 
@@ -281,7 +271,8 @@ def summarize(
         raise ValueError("batch_size 必须为正整数")
     rng = np.random.default_rng(_configuration_seed(policy, config, base_seed))
     successes = 0
-    first_epochs: list[int] = []
+    discovery_epochs: list[int] = []
+    target_epochs: list[int] = []
     distinct_nodes_total = 0
 
     completed = 0
@@ -289,12 +280,22 @@ def summarize(
         current_batch = min(batch_size, trials - completed)
         outcome = simulate_batch(policy, config, current_batch, rng)
         successes += int(outcome.compromised.sum())
-        first_epochs.extend(int(epoch) for epoch in outcome.first_success_epoch if epoch >= 0)
+        discovery_epochs.extend(
+            int(epoch)
+            for epoch in outcome.first_compromise_discovery_epoch
+            if epoch >= 0
+        )
+        target_epochs.extend(
+            int(epoch)
+            for epoch in outcome.first_compromised_target_epoch
+            if epoch >= 0
+        )
         distinct_nodes_total += int(outcome.distinct_nodes_observed.sum())
         completed += current_batch
 
     low, high = wilson_interval(successes, trials)
-    median_first_epoch = float(np.median(first_epochs)) if first_epochs else ""
+    median_discovery_epoch = float(np.median(discovery_epochs)) if discovery_epochs else ""
+    median_target_epoch = float(np.median(target_epochs)) if target_epochs else ""
     reference_scope = (
         "residual_keys_only"
         if config.include_active_share_observations
@@ -308,7 +309,8 @@ def summarize(
         "compromise_probability": successes / trials,
         "ci95_low": low,
         "ci95_high": high,
-        "median_first_success_epoch": median_first_epoch,
+        "median_first_compromise_discovery_epoch": median_discovery_epoch,
+        "median_first_compromised_target_epoch": median_target_epoch,
         "mean_distinct_nodes_observed": distinct_nodes_total / trials,
         "full_capture_epoch_probability": full_capture_epoch_probability(config),
         "analytic_reference_scope": reference_scope,
@@ -389,7 +391,16 @@ def write_results(
         "base_seed": seed,
         "elapsed_seconds": elapsed_seconds,
         "engine": "numpy-batched",
-        "schema_version": 2,
+        "epoch_statistic_definitions": {
+            "median_first_compromise_discovery_epoch": (
+                "attack epoch when the simulator first observes any compromised target epoch"
+            ),
+            "median_first_compromised_target_epoch": (
+                "smallest reconstructible target epoch at the first discovery"
+            ),
+        },
+        "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "schema_version": 4,
         "success_definition": "同一已完成时代至少 t+1 个不同节点份额",
         "trials_per_configuration": trials,
     }

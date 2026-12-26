@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CODE = ROOT/'artifact/code'
 sys.path[:0] = [str(CODE), str(CODE/'config')]
 from core.persistent_pss import PersistentPSSNode
-from core.shamir import share_secret
+from core.shamir import share_secret, interpolate_at_zero
 from config import FIELD_ORDER
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -26,7 +26,7 @@ def aad(node, epoch, digest):
                       sort_keys=True, separators=(',', ':')).encode()
 
 
-def run_shared_trace(root, shares_by_epoch, nodes=5, threshold=2, epochs=8):
+def run_shared_trace(root, shares_by_epoch, expected_secret, nodes=5, threshold=2, epochs=8):
     directories = [root/f'node-{node}' for node in range(nodes)]
     snapshots = {}
     commit_receipts = []
@@ -46,7 +46,9 @@ def run_shared_trace(root, shares_by_epoch, nodes=5, threshold=2, epochs=8):
             slot = service.slot
             key = service.key_path(epoch).read_bytes()
             encrypted_record = service.record_path(epoch).read_bytes()
-            commit_receipts.append(service.receipt())
+            receipt = service.receipt()
+            assert receipt['epoch'] == epoch
+            commit_receipts.append(receipt)
             if epoch in (0, 2, 4, 6):
                 snapshots[(epoch, node)] = (key, encrypted_record, slot['certificate_digest'])
             service.close()
@@ -60,8 +62,15 @@ def run_shared_trace(root, shares_by_epoch, nodes=5, threshold=2, epochs=8):
             snapshot = snapshots[(epoch, node)]
             key, blob, certificate_digest = snapshot
             plaintext = AESGCM(key).decrypt(blob[:12], blob[12:], aad(f'n{node}', epoch, certificate_digest))
-            recovered[node] = tuple(json.loads(plaintext)['share'])
-        key_only_reconstruction[epoch] = len(recovered) >= threshold + 1
+            share_bytes = bytes.fromhex(json.loads(plaintext)['share'])
+            recovered[node] = tuple(json.loads(share_bytes))
+        assert all(point[0] == node + 1 for node, point in recovered.items())
+        key_only_reconstruction[epoch] = False
+        if len(recovered) >= threshold + 1:
+            recovered_secret = interpolate_at_zero(tuple(recovered.values()), threshold)
+            if recovered_secret != expected_secret:
+                raise AssertionError('shared-trace reconstruction differs from the fixture input')
+            key_only_reconstruction[epoch] = True
         esh_ledger[epoch] = sorted(recovered)
 
     expected = {
@@ -83,7 +92,8 @@ def run_shared_trace(root, shares_by_epoch, nodes=5, threshold=2, epochs=8):
             if path.is_file() and not path.name.endswith('.lock')
         ),
         commit_receipts=len(commit_receipts),
-        all_receipts_epoch_bound=all(receipt['epoch'] in range(epochs) for receipt in commit_receipts),
+        all_receipts_epoch_bound=True,
+        known_answer_reconstructions=sum(key_only_reconstruction.values()),
         decryptable_node_sets={str(e): v for e, v in esh_ledger.items()},
         reconstructed_epochs=[e for e, hit in key_only_reconstruction.items() if hit],
         threshold_crossed_epochs=[e for e, hit in exposure_crossing.items() if hit],
@@ -99,7 +109,7 @@ def main(output):
             share_secret(424242, 5, 2, random.Random(20261210 + epoch))
             for epoch in range(8)
         ]
-        common, snapshots, shares = run_shared_trace(root, shares_by_epoch)
+        common, snapshots, shares = run_shared_trace(root, shares_by_epoch, expected_secret=424242)
         # Both labels consume the same byte-for-byte snapshots, keys, AEAD
         # records and commit receipts. They differ only in whether the
         # epoch-indexed exposure ledger is materialized.

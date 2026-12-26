@@ -1,0 +1,393 @@
+{
+  "experiment": "logical_backup_generation_matrix",
+  "threshold": 2,
+  "node_count": 5,
+  "ciphertext_catalog": "fixed_post_retirement_records",
+  "key_catalog": "subset_of_five_per_node_pre_retirement_snapshots",
+  "catalogs_checked": 32,
+  "recovered_catalogs": 16,
+  "export_allowed_catalogs": 16,
+  "by_key_generation_count": {
+    "0": {
+      "catalogs": 1,
+      "recovered": 0,
+      "export_allowed": 1
+    },
+    "1": {
+      "catalogs": 5,
+      "recovered": 0,
+      "export_allowed": 5
+    },
+    "2": {
+      "catalogs": 10,
+      "recovered": 0,
+      "export_allowed": 10
+    },
+    "3": {
+      "catalogs": 10,
+      "recovered": 10,
+      "export_allowed": 0
+    },
+    "4": {
+      "catalogs": 5,
+      "recovered": 5,
+      "export_allowed": 0
+    },
+    "5": {
+      "catalogs": 1,
+      "recovered": 1,
+      "export_allowed": 0
+    }
+  },
+  "tamper_control": {
+    "wrong_key_and_modified_ciphertext_readable_nodes": 1,
+    "recovered": false,
+    "authentication_failures": [
+      1,
+      2
+    ]
+  },
+  "evidence_boundary": [
+    "All ciphertexts and keys are generated locally for one epoch.",
+    "The matrix models logical catalog admission, not cloud backup governance.",
+    "The matrix says nothing about physical erasure or independent hardware domains."
+  ],
+  "rows_sha256": "07ec865da6526e0c961bc7bbd6882f3412cec4dc1dcb6c3c8d7c23bdbc90bc32",
+  "rows": [
+    {
+      "key_generations": [],
+      "readable_nodes": 0,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1
+      ],
+      "readable_nodes": 1,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2
+      ],
+      "readable_nodes": 1,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        3
+      ],
+      "readable_nodes": 1,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        4
+      ],
+      "readable_nodes": 1,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        5
+      ],
+      "readable_nodes": 1,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        3
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        4
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        5
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        3
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        4
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        5
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        3,
+        4
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        3,
+        5
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        4,
+        5
+      ],
+      "readable_nodes": 2,
+      "recovered": false,
+      "export_allowed": true,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        3
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        4
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        5
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        3,
+        4
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        3,
+        5
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        4,
+        5
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        3,
+        4
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        3,
+        5
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        4,
+        5
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        3,
+        4,
+        5
+      ],
+      "readable_nodes": 3,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "readable_nodes": 4,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "readable_nodes": 4,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "readable_nodes": 4,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "readable_nodes": 4,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "readable_nodes": 4,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    },
+    {
+      "key_generations": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "readable_nodes": 5,
+      "recovered": true,
+      "export_allowed": false,
+      "authentication_failures": []
+    }
+  ]
+}

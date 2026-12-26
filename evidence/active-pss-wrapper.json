@@ -1,5 +1,12 @@
 {
   "scope": "active-PSS wrapper simulator given lower-layer joint-view samples; does not prove a protocol supplies this simulator",
+  "input_guards": [
+    "duplicate epoch",
+    "backwards epoch",
+    "extra commit",
+    "over-budget envelope",
+    "invalid threshold"
+  ],
   "records": 10,
   "target_epochs": 2,
   "permitted_share_records": 3,

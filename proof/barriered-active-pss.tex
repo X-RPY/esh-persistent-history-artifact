@@ -46,7 +46,7 @@ fixed committee $[n]$. It signs and appends
  \mathsf{Cert}_{e+1}=\mathsf{Sign}_{sk}\bigl(\mathsf{sid},e,e+1,[n],
        (d_{1,e},\ldots,d_{n,e})\bigr),
 \]
-where $d_{i,e}$ is the digest of node $i$'s authenticated update. A node
+In the ideal experiment $d_{i,e}$ identifies the public opaque PAC delivery token for recipient $i$ in the current attempt. Tokens and any public digest of them depend only on public context, fixed length and independent channel coins. A new attempt uses fresh tokens. Verification checks membership in the current attempt, so earlier READY replies cannot complete it. Hashing a private refresh increment directly would introduce extra public leakage and would require a different view argument. A node
 activates its candidate only after reading this certificate from the common
 register and checking its signature, context, participant set, and its own
 update digest. The transition barrier reopens after every node has applied the
@@ -71,21 +71,13 @@ protocol's security conditions, not conclusions supplied by the experiment.
 
 \begin{lemma}[Epoch-polynomial independence]
 \label{lem:bapss-independence}
-For any finite number $E$ of completed epochs, the nonconstant coefficient
-vectors $a_0,\ldots,a_{E-1}\in\mathbb F^t$ of the polynomials
-$f_e(X)=s+\sum_j a_{e,j}X^j$ are independent uniform vectors, independent of
-$s$.
+On a fixed horizon of potential committed refreshes, the sharing polynomials can be generated with independent uniform nonconstant coefficient vectors. The next vector is uniform given the prefix before its boundary reads, whenever this next epoch is reached.
 \end{lemma}
 \begin{proof}
-Write $b_e=(b_{e,1},\ldots,b_{e,t})$. The transition rule gives
-$a_e=a_0+\sum_{r<e}b_r$. The linear map
-$(a_0,b_0,\ldots,b_{E-2})\mapsto(a_0,a_1,\ldots,a_{E-1})$ is bijective, with
-inverse $b_e=a_{e+1}-a_e$. A bijection maps the uniform distribution on
-$(\mathbb F^t)^E$ to itself. The secret is the constant coefficient and does
-not occur in this map.
+The genesis vector is uniform. In each attempted refresh the authority samples an independent uniform increment $b$. Before boundary reads the ideal channel exposes only plaintext-independent tokens. Context, READY and the common decision depend on these tokens and scheduling. Conditional on the prior state and these visible outcomes, an accepted increment is still fresh and uniform. Adding it to any previous vector therefore gives a fresh uniform successor. Equivalently, on a fixed horizon the potential successor vectors can be drawn in advance and used as needed. Later decisions can depend on earlier shares. The proof uses no conditioning on the eventual number of completed epochs.
 \end{proof}
 
-\begin{theorem}[BAPSS correctness and active-network safety]
+\begin{theorem}[BAPSS committed-state safety]
 \label{thm:bapss-correctness}
 Assume $\mathcal F_{\mathrm{PAC}}$ and the append-only commit register satisfy
 their definitions above. In every completed epoch, all honest nodes hold
@@ -132,25 +124,7 @@ one independent uniform field element per newly queried node and returns the
 cached value on repeated reads. It stops if the adversary exceeds $t$ distinct
 reads in that epoch. It never receives the challenge bit or secret.
 
-It remains to verify the share answers. Condition on the entire simulated
-prefix before epoch $e$'s boundary queries. By Lemma~\ref{lem:bapss-independence},
-$a_e$ is uniform and independent of all earlier epoch coefficient vectors.
-The current corruption set is selected from that prefix, so it is now fixed
-under the conditioning. For $k=|A_e|\le t$, the evaluation map on the first
-$k$ nonconstant monomials has matrix
-\[
- V_{A_e}=(x_i^j)_{i\in A_e,1\le j\le k}.
-\]
-It is a Vandermonde matrix times the invertible diagonal
-$\operatorname{diag}(x_i)$, and hence has rank $k$. Therefore
-$V_{A_e}a_e+s\mathbf 1$ is uniform on $\mathbb F^k$ for every $s$.
-The simulator's independent uniform answers have exactly this conditional
-distribution. Induction over epochs proves equality of the entire adaptive
-view. PAC tokens and certificate statements depend on public context and
-independent refresh randomness but reveal no refresh plaintext; the active
-network's actions are functions of this same view. Thus they preserve the
-equality. No conditioning on successful completion is used, so selective
-aborts are included.
+Fix the adversary's coins and the current prefix. After $k<t$ distinct reads in epoch $e$, the coefficient vector is uniform on the affine subspace satisfying those $k$ evaluation equations. Query identities on this prefix are determined by the prior replies. For any new nonzero coordinate $x$, the evaluation matrix on the $k+1$ distinct coordinates has rank $k+1$: its first $k+1$ columns form a Vandermonde matrix with a nonzero row factor at each coordinate. Each possible next reply thus has the same number $q^{t-k-1}$ of compatible coefficient vectors. A repeated query returns its cached value. Rereads after an aborted refresh use the same epoch cache. The argument also covers $t=0$, for which only the empty set of reads is legal. Induction on the next action gives equal prefix probabilities, including any data-dependent stopping or retry decision. Lemma~\ref{lem:bapss-independence} initializes the argument at the next completed boundary.
 \end{proof}
 
 \paragraph{Cryptographic channel instantiation}
@@ -158,10 +132,17 @@ The theorem treats PAC and the commit register as explicit ideal components.
 For a cryptographic implementation, the required refinement statement is
 that the channel stack jointly realizes PAC for the fixed-length, per-session
 packet profile, with error $\eta_b$ in challenge world $b$. A sufficient
-implementation obligation includes authenticated key provisioning, fresh
-per-node/epoch channel keys and nonces, AEAD confidentiality and ciphertext
+implementation obligation includes authenticated key provisioning, fresh, independent update-encryption and READY-authentication keys per recipient and attempt, fresh nonces, AEAD confidentiality and ciphertext
 integrity, authority-signature unforgeability, context/freshness checks, and
-erasure of transient channel state before boundary reads. If a concrete
+erasure of transient channel state before boundary reads. The implementation
+must also use canonical, context-bound encodings for update packages and
+certificates. The certificate lists, in node order, the SHA-256 digests of each
+canonical signed update body concatenated with its signature. On the privacy
+side these digests are public computations on the signed ciphertext view.
+On the authenticity side, accepting a different update under the same
+certificate requires a digest collision or a failure of signature verification
+or context binding. The joint channel refinement must cover the public
+certificate, the provisioning assumptions, and the resulting error. If a concrete
 real/ideal proof establishes those conditions, Theorem~\ref{thm:bapss-view}
 gives a real-protocol view gap at most $\eta_0+\eta_1$ between the two secrets.
 The local AES-GCM/Ed25519 program below exercises these operations and active
@@ -171,7 +152,7 @@ provisioning, or memory erasure.
 \begin{corollary}[End-to-end BAPSS--ESH history privacy]
 \label{cor:bapss-esh}
 Fix before the history challenge one set $A_e\subseteq[n]$, $|A_e|\le t$, per
-target epoch. Run BAPSS with ideal PAC/register, seal each committed share in
+target epoch, taking every epoch sharing the challenge secret as a target. Run BAPSS with ideal PAC/register, seal each committed share in
 ESH, and release a node--epoch ESH key only for $i\in A_e$. Suppose ciphertext
 lengths and public metadata are secret-independent; the ESH pre-output monitor,
 certificate checks, nonce profile, and key-retirement contract satisfy the
@@ -189,9 +170,7 @@ authority, barrier, channel, and retirement assumptions. It is not a theorem
 for a distributed Byzantine-secure PSS such as COBRA.
 \end{corollary}
 \begin{proof}
-Theorem~\ref{thm:bapss-view} supplies one challenge-independent simulator for
-the complete lower-layer active view, including all permitted share answers,
-packet tokens, certificates, and retries, with zero ideal-world advantage.
+For the fixed envelope $A_e$, at a successful certification the register fixes the successor sharing and the barrier excludes transition-time reads. The ideal simulator privately draws and caches the joint tuple on $A_e$ before the first seal using the evaluation-rank argument above. The same tuple supplies every later legal boundary read. A node outside $A_e$ supplies no share or key in the stopped history experiment. For any untargeted epoch of the same secret the lower layer must cover the complete joint leakage too. Under these conditions Theorem~\ref{thm:bapss-view} extends to the augmented sealing-time interface with zero ideal-world gap.
 If channels are implemented computationally, the assumed two real/ideal gaps
 bound the whole-view switch by $\eta_0+\eta_1$. Apply
 Theorem~\ref{thm:active-pss-esh}: the two outside-envelope ciphertext hybrids

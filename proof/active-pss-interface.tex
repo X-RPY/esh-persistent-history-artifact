@@ -14,24 +14,20 @@ retries, and recovery requests adaptively within this schedule. The active
 PSS interface returns an append-only view $T_b$ containing all public and
 adversarially visible protocol messages, the certified common sender set and
 commit digest for each accepted operation, and exactly the share values
-$s_{i,b}^{(e)}$ for identities $i\in A_e$ when those values are exposed by
-the lower-layer experiment. It may also return an abort/restart result. A
-restarted operation creates no ESH commit. Every accepted commit is bound to
+$s_{i,b}^{(e)}$ for $i\in A_e$ through a private wrapper interface by the first seal of $(i,e)$. Lower-layer privacy must cover the joint prefix including this interface, even when the adversary never requests the share. Only a permitted read discloses the corresponding value to the adversary. The field supplied privately to the wrapper follows the current accepted prefix. A lower-layer proof for on-demand reads alone needs a further argument to supply this interface. The lower layer reports abort and restart outcomes. An aborted attempt creates no committed record. Any candidate ciphertext or transient state already visible to an adversary must occur in the simulatable lower-layer prefix or be covered by the same sealing and key-access rules, with its own identity and query count. Every accepted commit is bound to
 the session, epoch, common sender set, and digest by a public predicate
 $\mathsf{CertOK}(T,e)$.
 
-The lower-layer \emph{selective active-view advantage} is the maximum
-distinguishing advantage between the two joint distributions
+The lower-layer \emph{selective active-view advantage} maximizes over efficient interactive environments that choose the next permitted action from the current prefix. Its two joint views are
 \[
   (T_0,(s_{i,0}^{(e)})_{e\in\mathcal E^\star,i\in A_e})
   \quad\text{and}\quad
   (T_1,(s_{i,1}^{(e)})_{e\in\mathcal E^\star,i\in A_e}),
 \]
-including all adversarial messages, complaints, retry outcomes, and
-leakage. It is denoted $\Adv_{\Pi,A}^{\mathsf{act}}$. The protocol may be
+where each tuple entry is delivered only upon the corresponding seal in that execution. Aborts contribute their public prefix and no tuple entry for a record that was never sealed. The view includes adversarial messages, complaints, retry outcomes and leakage. It is denoted $\Adv_{\Pi,A}^{\mathsf{act}}$. The protocol may be
 actively secure against Byzantine behavior. The definition requires its
 real/ideal proof to cover this complete joint view and to provide one
-online, challenge-independent simulator for the fixed corruption schedule.
+online, challenge-independent simulator for the fixed envelopes and public operation schedule, including all permitted choices of the next action from the prefix.
 If a protocol only proves a real/ideal gap $\eta_b$ in each challenge world
 to the same ideal distribution, then
 $\Adv_{\Pi,A}^{\mathsf{act}}\leq\eta_0+\eta_1$.
@@ -41,10 +37,8 @@ For each committed $(i,e)$, ESH creates one fixed-length share record
 $R_{i,e}=\mathsf{EncRec}(s_i^{(e)},\mathsf{sid},i,e,d_e)$ under an
 independent key $K_{i,e}$. Public record metadata, lengths, nonces, slot
 updates, receipts, errors, timing classes, and recovery outputs are either
-functions of $T_b$ and declared leakage that are identical in the two
-candidate executions, or are included in the selective active-view advantage.
-All key, corruption, snapshot, and recovery replies use the same append-only
-query schedule in both games. Each out-of-envelope ciphertext has an
+efficiently generated from the current prefix, cached ciphertexts and independent wrapper coins, or included in the joint lower-layer advantage.
+The adversary runs the same query algorithm in both games and may respond to its current prefix within the fixed public schedule. Each out-of-envelope ciphertext has an
 equal-length challenge-independent replacement payload, with matching public
 nonce and associated data in the two worlds. No wrapped or derived copy is
 outside the key-access policy. An online monitor rejects an envelope escape,
@@ -79,9 +73,7 @@ in $\mathsf{Bad}_b$ must be added once at their corresponding interface.
 \end{theorem}
 
 \begin{proof}
-We construct the wrapper simulator explicitly. It runs the active PSS
-simulator once on the fixed public schedule and obtains its append-only view
-$T$ and the permitted shares $s_i^{(e)}$ for $i\in A_e$. It copies public
+We construct the wrapper simulator explicitly. It forwards adversarial messages to the live lower-layer experiment, consumes successive prefixes of $T$, and obtains the private envelope entries when a record is sealed. An ideal lower layer uses the same wrapper. The wrapper samples independent keys, retains bindings for legal openings, and produces visible replies from the current prefix. It copies public
 messages, malicious messages, complaints, retry/abort outcomes, and
 certificates from $T$, without modifying or deleting a prior reply. For each
 accepted record $(i,e)$ it performs the following steps.
@@ -96,8 +88,7 @@ permitted key disclosure therefore opens to the exact share in $T$.
 encrypts a fixed equal-length zero payload. It stores and reuses that same
 ciphertext for every later snapshot, backup, retry, and read of that record.
 The key-access monitor never releases its key outside the envelope.
-\item It derives receipts, slot metadata, stop replies, and other visible
-outputs from $T$ and the common leakage. The monitor rejects an envelope or
+\item It computes receipts and slot metadata from the current prefix, the cached ciphertexts and declared leakage. It obtains stop replies from the stipulated monitor. The monitor rejects an envelope or
 certificate violation before the prohibited output and otherwise mirrors the
 declared state transition.
 \end{enumerate}
@@ -112,15 +103,13 @@ This is an unconditional coupling over the full execution and does not
 condition on acceptance. Starting at $S_0$, form $H_1$ by replacing every
 out-of-envelope share ciphertext with the simulator's equal-length zero
 payload ciphertext at creation. The constructed simulator makes all later
-reads consistent with that ciphertext. One multi-user, multi-message AEAD
-term bounds this step. The in-envelope records remain encrypted under the
+reads consistent with that ciphertext. For this replacement fix $b$. The reduction runs the actual PSS with known candidate secret $s_b$ and computes honest payloads at sealing time. Here $\mathbf q$ gives a public upper bound on the number of encryption invocations under each key across the allowed interactive executions. Reusing a cached ciphertext adds no invocation. It assigns only outside-envelope keys to the left/right AEAD oracle. For each such record it submits the actual payload and equal-length zeros under the same nonce and associated data. It caches the response and computes ciphertext-dependent receipts from that response. It samples in-envelope keys locally. Up to the stipulated stop it needs neither an oracle key nor a decryption under it to answer an interface query. The cost is one multi-user, multi-message AEAD advantage. The in-envelope records remain encrypted under the
 actual shares supplied by the active PSS view.
 
 In $H_2$, switch the complete lower-layer joint view, including all active
 messages, complaint and retry outcomes, leakage, certificates, and permitted
 shares, from challenge world zero to challenge world one. This costs at most
-$\Adv_{\Pi,A}^{\mathsf{act}}$. The explicit wrapper simulator is applied to
-both views with common public metadata and query schedule. In $H_3$, restore
+$\Adv_{\Pi,A}^{\mathsf{act}}$. The explicit wrapper simulator is used as an online distinguisher at the augmented lower-layer interface. It presents each ciphertext before forwarding the adversary's next message. Both worlds use the same public schedule and leakage contract. In $H_3$, restore
 the world-one out-of-envelope payloads at a second AEAD cost. Finally couple
 $S_1$ to $R_1$, paying $\Pr[\mathsf{Bad}_1]$. The triangle inequality gives
 the stated bound. If the PSS theorem instead compares each real view to one
@@ -142,4 +131,5 @@ Theorem~\ref{thm:active-pss-esh} is a generic active-PSS composition theorem,
 not a claim that a concrete COBRA+ESH deployment or implementation has been
 fully instantiated. It also remains selective by epoch; adaptive
 ciphertext-first, later-key-release executions require the separate proof
-obligation in Appendix~\ref{app:adaptive-proof}.
+obligation of opening a previously issued ciphertext consistently.
+

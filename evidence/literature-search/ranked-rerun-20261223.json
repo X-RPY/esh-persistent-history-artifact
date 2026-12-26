@@ -1,0 +1,274 @@
+{
+  "retrieved_utc": "2026-12-22T23:36:28.401499+00:00",
+  "method": "First six records per query and index. DOI deduplication with title fallback. Discovery search only.",
+  "hits": 42,
+  "unique": 36,
+  "queries": [
+    {
+      "db": "Crossref",
+      "query": "secure data deletion persistent media cryptographic erasure",
+      "url": "https://api.crossref.org/works?query.bibliographic=secure+data+deletion+persistent+media+cryptographic+erasure&rows=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "Secure Data Deletion from Persistent Media",
+          "doi": "10.1007/978-3-319-28778-2_9"
+        },
+        {
+          "rank": 2,
+          "title": "Secure data deletion from persistent media",
+          "doi": "10.1145/2508859.2516699"
+        },
+        {
+          "rank": 3,
+          "title": "Secure Data Aggregation without Persistent Cryptographic Operations in Wireless Sensor Networks",
+          "doi": "10.1109/.2006.1629463"
+        },
+        {
+          "rank": 4,
+          "title": "Efficient and secure cryptographic solutions for medical data",
+          "doi": "10.70675/a07330b6z13cdz42f3zb30ezd124578a9705"
+        },
+        {
+          "rank": 5,
+          "title": "Robust Key Management for Secure Data Deletion",
+          "doi": "10.1007/978-3-319-28778-2_11"
+        },
+        {
+          "rank": 6,
+          "title": "Beyond Data Erasure: The EU's Convoluted Approach to Model Deletion",
+          "doi": "10.2139/ssrn.5794622"
+        }
+      ]
+    },
+    {
+      "db": "Crossref",
+      "query": "proactive secret sharing asynchronous dynamic committees",
+      "url": "https://api.crossref.org/works?query.bibliographic=proactive+secret+sharing+asynchronous+dynamic+committees&rows=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "Optimistic Asynchronous Dynamic-Committee Proactive Secret Sharing",
+          "doi": "10.1109/sp63933.2026.00243"
+        },
+        {
+          "rank": 2,
+          "title": "Asynchronous Dynamic Committee Proactive Secret Sharing for Large Data",
+          "doi": "10.1109/icdcs63083.2025.00017"
+        },
+        {
+          "rank": 3,
+          "title": "DyCAPS: Asynchronous Dynamic-Committee Proactive Secret Sharing",
+          "doi": "10.23919/cje.2025.00.072"
+        },
+        {
+          "rank": 4,
+          "title": "GoSSamer: Lightweight and Linear-Communication Asynchronous (Dynamic Proactive) Secret Sharing and the Applications",
+          "doi": "10.1109/sp63933.2026.00185"
+        },
+        {
+          "rank": 5,
+          "title": "Asynchronous verifiable secret sharing and proactive cryptosystems",
+          "doi": "10.1145/586110.586124"
+        },
+        {
+          "rank": 6,
+          "title": "Improvement of Communication Traffic and Security of Proactive Secret Sharing Schemes and Combination Proactive Secret Sharing Scheme with an Asymmetric Secret Sharing Scheme",
+          "doi": "10.1109/waina.2017.61"
+        }
+      ]
+    },
+    {
+      "db": "Crossref",
+      "query": "rollback integrity storage protection confidential cloud snapshots",
+      "url": "https://api.crossref.org/works?query.bibliographic=rollback+integrity+storage+protection+confidential+cloud+snapshots&rows=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "CRISP: Confidentiality, Rollback, and Integrity Storage Protection for Confidential Cloud-Native Computing",
+          "doi": "10.1109/cloud62652.2024.00026"
+        },
+        {
+          "rank": 2,
+          "title": "Cloud Data Integrity Checking with Deduplication for Confidential Data Storage",
+          "doi": "10.1007/978-3-319-69471-9_34"
+        },
+        {
+          "rank": 3,
+          "title": "A Review On Efficient Privacy Preserving And Secure Data Integrity Protection In Regenerating Coding Based Multi-Cloud Storage",
+          "doi": "10.18535/ijecs/v5i1.02"
+        },
+        {
+          "rank": 4,
+          "title": "It's a Feature, Not a Bug: Secure and Auditable State Rollback for Confidential Cloud Applications",
+          "doi": "10.1109/sp63933.2026.00148"
+        },
+        {
+          "rank": 5,
+          "title": "A Review On Efficient Privacy Preserving And Secure Data Integrity Protection In Regenerating Coding Based Multi-Cloud Storage",
+          "doi": "10.18535/ijecs/v5i1.2"
+        },
+        {
+          "rank": 6,
+          "title": "Enabling Data Integrity Protection in Regenerating-Coding-Based Cloud Storage",
+          "doi": "10.1109/srds.2012.24"
+        }
+      ]
+    },
+    {
+      "db": "Crossref",
+      "query": "consistent broadcast Byzantine authenticated private channels",
+      "url": "https://api.crossref.org/works?query.bibliographic=consistent+broadcast+Byzantine+authenticated+private+channels&rows=6",
+      "hits": [],
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "db": "OpenAlex",
+      "query": "secure data deletion persistent media cryptographic erasure",
+      "url": "https://api.openalex.org/works?search=secure+data+deletion+persistent+media+cryptographic+erasure&per_page=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "SoK: Secure Data Deletion",
+          "doi": "10.1109/sp.2013.28"
+        },
+        {
+          "rank": 2,
+          "title": "From Cyber Threat to Data Shield: Constructing Provably Secure File Erasure with Repurposed Ransomware Cryptography",
+          "doi": "10.48550/arxiv.2504.11744"
+        },
+        {
+          "rank": 3,
+          "title": "ZeroTrace: A Cryptographically Verifiable Data Erasure Framework with Pluggable Engine Architecture and Signed Audit Certificates",
+          "doi": "10.5281/zenodo.19492263"
+        },
+        {
+          "rank": 4,
+          "title": "Ghost Vectors: Storage-Layer Reconstruction and Cryptographic Erasure in Cloud Vector Databases",
+          "doi": "10.1145/3828161.3857851"
+        },
+        {
+          "rank": 5,
+          "title": "Frameworks for Semantically Meaningful Data Deletion: Inference-Resilient Erasure in Databases",
+          "doi": ""
+        },
+        {
+          "rank": 6,
+          "title": "Enriching Secure Secret Data Deletion through Public Variability",
+          "doi": "10.22214/ijraset.2019.5460"
+        }
+      ]
+    },
+    {
+      "db": "OpenAlex",
+      "query": "proactive secret sharing asynchronous dynamic committees",
+      "url": "https://api.openalex.org/works?search=proactive+secret+sharing+asynchronous+dynamic+committees&per_page=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "DyCAPS: Asynchronous Dynamic-Committee Proactive Secret Sharing",
+          "doi": "10.23919/cje.2025.00.072"
+        },
+        {
+          "rank": 2,
+          "title": "Optimistic Asynchronous Dynamic-Committee Proactive Secret Sharing",
+          "doi": "10.1109/sp63933.2026.00243"
+        },
+        {
+          "rank": 3,
+          "title": "Asynchronous Dynamic Committee Proactive Secret Sharing for Large Data",
+          "doi": "10.1109/icdcs63083.2025.00017"
+        },
+        {
+          "rank": 4,
+          "title": "CHURP: Dynamic-Committee Proactive Secret Sharing",
+          "doi": "10.1145/3319535.3363203"
+        },
+        {
+          "rank": 5,
+          "title": "GoSSamer: Lightweight and Linear-Communication Asynchronous (Dynamic Proactive) Secret Sharing and the Applications",
+          "doi": "10.1109/sp63933.2026.00185"
+        },
+        {
+          "rank": 6,
+          "title": "A Dynamic Proactive Secret Sharing Scheme for Quadratic Functions",
+          "doi": "10.1109/access.2024.3366688"
+        }
+      ]
+    },
+    {
+      "db": "OpenAlex",
+      "query": "rollback integrity storage protection confidential cloud snapshots",
+      "url": "https://api.openalex.org/works?search=rollback+integrity+storage+protection+confidential+cloud+snapshots&per_page=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "CRISP: Confidentiality, Rollback, and Integrity Storage Protection for Confidential Cloud-Native Computing",
+          "doi": "10.1109/cloud62652.2024.00026"
+        },
+        {
+          "rank": 2,
+          "title": "It's a Feature, Not a Bug: Secure and Auditable State Rollback for Confidential Cloud Applications",
+          "doi": "10.1109/sp63933.2026.00148"
+        },
+        {
+          "rank": 3,
+          "title": "Securing Data Integrity from Cloud Storage to Blockchains",
+          "doi": "10.24355/dbbs.084-202101221230-0"
+        },
+        {
+          "rank": 4,
+          "title": "Confidential Consortium Framework: Secure Multiparty Applications with Confidentiality, Integrity, and High Availability",
+          "doi": "10.14778/3626292.3626304"
+        },
+        {
+          "rank": 5,
+          "title": "Cloud security in practice: A technical guide to confidentiality, integrity, and availability at scale",
+          "doi": "10.30574/wjarr.2025.26.2.1904"
+        },
+        {
+          "rank": 6,
+          "title": "Fast Integrity Checking for Secure Cloud Storage: A Quantitative Approach",
+          "doi": "10.1145/3816432"
+        }
+      ]
+    },
+    {
+      "db": "OpenAlex",
+      "query": "consistent broadcast Byzantine authenticated private channels",
+      "url": "https://api.openalex.org/works?search=consistent+broadcast+Byzantine+authenticated+private+channels&per_page=6",
+      "hits": [
+        {
+          "rank": 1,
+          "title": "A New Look at Composition of Authenticated Byzantine Generals",
+          "doi": "10.48550/arxiv.1203.1463"
+        },
+        {
+          "rank": 2,
+          "title": "Byzantine Agreement with Faulty Majority using Bounded Broadcast",
+          "doi": "10.48550/arxiv.cs/0012024"
+        },
+        {
+          "rank": 3,
+          "title": "Byzantine Reliable Broadcast with Causal Ordering",
+          "doi": "10.1145/3820355.3820392"
+        },
+        {
+          "rank": 4,
+          "title": "Authenticated Byzantine Fault Tolerance Without Public-Key Cryptography",
+          "doi": ""
+        },
+        {
+          "rank": 5,
+          "title": "Practical Byzantine Fault Tolerance",
+          "doi": ""
+        },
+        {
+          "rank": 6,
+          "title": "Efficient Asynchronous Byzantine Agreement without Private Setups",
+          "doi": "10.1109/icdcs54860.2022.00032"
+        }
+      ]
+    }
+  ]
+}

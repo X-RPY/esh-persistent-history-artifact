@@ -1,0 +1,70 @@
+{
+  "title": "ESH deployment-contract evidence matrix",
+  "generated_for": "local research replay",
+  "interpretation": "Each row separates an executable local contract from the external evidence needed for a deployment claim. A local PASS never upgrades an external row to measured or proven.",
+  "rows": [
+    {
+      "claim": "Authenticated ordered private delivery and replay/context/tamper rejection",
+      "local_check": "tests/check_concrete_interfaces.py",
+      "local_status": "passed",
+      "external_evidence_needed": "A deployed channel implementation and a refinement argument or test trace for its authentication, ordering, confidentiality, and failure semantics",
+      "deployment_status": "not measured"
+    },
+    {
+      "claim": "Append-only commit ordering prevents duplicate, skipped, or wrong-parent commits",
+      "local_check": "tests/check_concrete_interfaces.py",
+      "local_status": "passed",
+      "external_evidence_needed": "Durability and anti-rollback evidence for the deployed register, including crash, backup, and recovery behavior",
+      "deployment_status": "not measured"
+    },
+    {
+      "claim": "Retired keys have no recoverable copies in the declared fault domain",
+      "local_check": "tests/check_concrete_interfaces.py residual-copy control",
+      "local_status": "passed for supplied local copies",
+      "external_evidence_needed": "A reconciled key inventory and retirement test for all exports, replicas, backups, recovery privileges, and retention windows",
+      "deployment_status": "deployment contract required"
+    },
+    {
+      "claim": "Logical backup catalog admission tracks same-epoch threshold exposure",
+      "local_check": "tests/check_backup_scope.py and tests/check_backup_generation_matrix.py",
+      "local_status": "passed: 30 paired jobs and all 32 key-generation subsets",
+      "external_evidence_needed": "Cloud snapshot, backup-generation, restore-permission, and catalog inventory records from the target platform",
+      "deployment_status": "local logical evidence only"
+    },
+    {
+      "claim": "Pedersen handoff and BAPSS satisfy their ideal communication interfaces",
+      "local_check": "tests/check_pedersen_handoff.py, tests/check_barriered_active_pss.py, tests/check_concrete_interfaces.py",
+      "local_status": "passed for reference implementations and in-memory fixtures",
+      "external_evidence_needed": "A concrete authenticated private-channel and common-broadcast refinement, plus trusted refresh-authority and append-only-register deployment evidence for BAPSS",
+      "deployment_status": "ideal-interface premise remains"
+    },
+    {
+      "claim": "20 endpoints represent independent physical failure domains",
+      "local_check": "archived endpoint records",
+      "local_status": "software endpoint records available",
+      "external_evidence_needed": "Placement, host, rack, zone, and provider attestations establishing the claimed physical domains",
+      "deployment_status": "not established"
+    },
+    {
+      "claim": "Historical network campaign is independently replayable packet by packet",
+      "local_check": "evidence/fault-matrix/r6-attempts.csv and supervisor summary",
+      "local_status": "summary and attempt ledger available",
+      "external_evidence_needed": "Complete per-attempt packet, configuration, state, and audit bundles",
+      "deployment_status": "not available in archive"
+    },
+    {
+      "claim": "Anonymous online artifact mirror is reachable and matches the local archive",
+      "local_check": "none",
+      "local_status": "not checked in this local replay",
+      "external_evidence_needed": "No-login retrieval transcript and SHA-256 comparison against the final archive",
+      "deployment_status": "unverified"
+    },
+    {
+      "claim": "Related-work coverage is systematic",
+      "local_check": "evidence/literature-search/search.py",
+      "local_status": "bounded discovery search record is included as a historical workspace snapshot; it is not treated as a current systematic search or as proof of exhaustive coverage",
+      "external_evidence_needed": "A prespecified database set, query plan, inclusion/exclusion procedure, date freeze, and protocol-level reading record",
+      "deployment_status": "bounded search only"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Check the explicit ESH wrapper simulator over active-PSS view samples."""
 import json
 import hashlib
+from dataclasses import replace
 import sys
 from pathlib import Path
 
@@ -35,14 +36,14 @@ def view(secret_byte):
         permitted_shares={(0, 0): bytes([secret_byte, 1]),
                            (0, 1): bytes([secret_byte, 2]),
                            (1, 1): bytes([secret_byte, 3])},
-        leakage=dict(operation_count=4, record_length=2))
+        leakage=dict(operation_count=4, threshold=2, record_length=2))
 
 
 def make_world(lower_view):
     return simulate_esh_wrapper(
         lower_view, {0: {0, 1}, 1: {1}},
         lambda commit: commit['certificate'] == f"cert-{commit['epoch']}",
-        record_length=2, key_source=BytesSource(), nonce_source=BytesSource())
+        threshold=2, record_length=2, key_source=BytesSource(), nonce_source=BytesSource())
 
 
 def main(output):
@@ -90,16 +91,33 @@ def main(output):
 
     try:
         simulate_esh_wrapper(view(17), {0: {0, 1}, 1: {1}},
-                             lambda _: False, record_length=2)
+                             lambda _: False, threshold=2, record_length=2)
     except ValueError:
         rejected_invalid_certificate = True
     else:
         rejected_invalid_certificate = False
     assert rejected_invalid_certificate
 
+    baseline = view(17)
+    invalid = [
+        ('duplicate epoch', replace(baseline, epochs=(0, 0, 1)), envelopes, 2),
+        ('backwards epoch', replace(baseline, epochs=(1, 0)), envelopes, 2),
+        ('extra commit', replace(baseline, commits=baseline.commits +
+            (dict(baseline.commits[-1], epoch=2),)), envelopes, 2),
+        ('over-budget envelope', baseline, envelopes, 1),
+        ('invalid threshold', baseline, envelopes, 5),
+    ]
+    for case, sample, schedule, limit in invalid:
+        try:
+            simulate_esh_wrapper(sample, schedule, lambda _:True,
+                                 threshold=limit, record_length=2)
+        except ValueError:
+            continue
+        raise AssertionError(f'invalid fixture accepted: {case}')
+
     Path(output).write_text(json.dumps(dict(
         scope='active-PSS wrapper simulator given lower-layer joint-view samples; does not prove a protocol supplies this simulator',
-        records=10, target_epochs=2, permitted_share_records=len(authorized_open),
+        input_guards=[case for case, *_ in invalid], records=10, target_epochs=2, permitted_share_records=len(authorized_open),
         out_of_envelope_records=len(dummy_equal),
         out_of_envelope_ciphertexts_identical_across_worlds=True,
         authorized_ciphertexts_open_to_lower_layer_shares=True,

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "campaign": "R6 fixed-path formal fault matrix",
+  "campaign_generation": "r6-fixed-path-20261021",
+  "source_summary_sha256": "e21fc783226d872df604f5b6f540c1191d184edb3c6c853b55022add6330cc93",
+  "matrix": {
+    "fault_scenarios": 11,
+    "target_slots_per_scenario": 10,
+    "target_slots": 110,
+    "maximum_epochs_per_slot": 30,
+    "formal_run_check_pass_slots": 109,
+    "formally_failed_target_slots": 1,
+    "partition_failure_slots": 10,
+    "partition_failure_successful_epochs": 0,
+    "formal_exit_zero_slots": 108,
+    "formal_retrospective_pass_slots": 1
+  },
+  "exception": {
+    "scenario": "baseline",
+    "repetition": 2,
+    "formal_attempts": 5,
+    "formal_attempt_exit_code": 1,
+    "supplemental_final_state_reevaluation": "accepted",
+    "supplemental_is_protocol_execution": false,
+    "supplemental_rewrites_formal_attempts": false,
+    "supplemental_qualification_audit_sha256": "2e238b44ccfdbf68cc7fa0f4a9e27069ace7ed70cc8ce74f828d791118a98539",
+    "supplemental_final_state_record_sha256": "f2ee57e31345ff6d0fb5d2c5b2815ac20f4b84d082c27b5dbb1eb133415fb245"
+  },
+  "evidence_scope": {
+    "included_here": "Allowlisted attempt fields and supervisor decisions. Supplemental digests are values reported in the source record.",
+    "per_run_raw_bundles_in_this_artifact": false,
+    "host_addresses_and_local_paths_included": false,
+    "physical_erasure_or_independent_physical_failure_domains_proved": false
+  }
+}
