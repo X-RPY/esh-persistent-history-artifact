@@ -12,10 +12,11 @@ media observation.
 | KMS/HSM retirement | The artifact checks a managed-retirement interface and rejects residual local copies supplied to the harness. | A real KMS/HSM run with provider audit records and documented deletion semantics. |
 | Physical erasure | No local result is interpreted as physical-media sanitisation. | A platform-specific sanitisation experiment and its provider evidence, such as the applicable NIST 800-88 procedure. |
 | Network replay | Supervisor summaries and endpoint attempt records are included. | A packet-level capture or complete per-run raw network bundle. The current package has no such capture. |
-| Anonymous mirror | The prior commit-specific URL was verified against the previous frozen package. The current package has a new PDF, source manifest, deployment protocol and replay step count, so it is pending a fresh no-login retrieval check after publication. | Retrieve the new commit-specific PDF, TeX source and `SHA256SUMS.txt` without login and compare their SHA-256 values with the final local publish directory. |
+| Anonymous mirror | Verified without login at commit `df081ce6845df36a8d276fc605e89596ab004ba4`. The remote PDF, TeX source, `SHA256SUMS.txt`, deployment protocol, status file and contract matrix all match the local publish directory byte for byte. The PDF SHA-256 is `2c2dcaf6347562017e8c0123dffddcb00a2792fd848d0b823bbf7f4518d6d6c9`. | Re-run the same no-login retrieval after any later publication or force-push. |
 
 The package therefore reports the first column as executable evidence and keeps
 the second column as an integration requirement.  No value in the local result
 files estimates a production deletion rate or proves an independent physical
-failure domain.
+failure domain. The mirror check above establishes publication consistency for
+this commit only. It does not establish any of the external deployment claims.
 

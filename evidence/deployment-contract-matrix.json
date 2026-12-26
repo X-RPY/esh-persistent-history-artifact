@@ -54,10 +54,10 @@
     },
     {
       "claim": "Anonymous online artifact mirror is reachable and matches the local archive",
-      "local_check": "prior commit-specific verification at 6a1ab41c2c05bb1af64b3ccfdb65fec1e7f7f8e3",
-      "local_status": "prior frozen snapshot verified; current package changed and awaits publication",
-      "external_evidence_needed": "Retrieve the new commit-specific PDF, TeX source and SHA256SUMS.txt without login and compare SHA-256 values",
-      "deployment_status": "pending re-verification after current package publication"
+      "local_check": "commit-specific no-login Contents API verification at df081ce6845df36a8d276fc605e89596ab004ba4",
+      "local_status": "passed: PDF, TeX, SHA256SUMS.txt, deployment protocol, status file and contract matrix match byte for byte",
+      "external_evidence_needed": "Repeat the no-login retrieval after any later publication or force-push",
+      "deployment_status": "publication consistency verified for commit df081ce6845df36a8d276fc605e89596ab004ba4; deployment claims remain separate"
     },
     {
       "claim": "Related-work coverage is systematic",
