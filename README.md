@@ -17,7 +17,7 @@ python -B verify_manifest.py --strict
 python -B run_checks.py --output ../my-run
 ```
 
-The output directory must not already exist. The runner executes twenty-five steps
+The output directory must not already exist. The runner executes twenty-seven steps
 and records commands, actual environment, elapsed times and source hashes.
 It stops at the first failed step. Inspect both `summary.json` and the
 individual semantic checker logs. Installation is not performed by the runner.
