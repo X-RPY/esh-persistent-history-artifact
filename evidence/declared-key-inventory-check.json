@@ -1,0 +1,11 @@
+{
+  "declared_scopes": [
+    "node-volume",
+    "snapshot-2026-01",
+    "recovery-export"
+  ],
+  "retirement_closed_after_all_declared_copies_removed": true,
+  "residual_copy_negative_control": true,
+  "undeclared_scope_rejected": true,
+  "scope": "declared inventory only; no cloud, provider, or physical discovery"
+}

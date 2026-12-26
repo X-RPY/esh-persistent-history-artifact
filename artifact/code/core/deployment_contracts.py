@@ -1,9 +1,7 @@
-"""Executable local contracts for deployment evidence.
+"""Executable checks for declared deployment contracts.
 
-The helpers in this module make the deployment boundary explicit.  They can
-prove that a *declared* key inventory has been closed after retirement.  They
-cannot discover an undeclared cloud export, provider replica, or physical
-medium, so callers must supply every scope they intend to cover.
+The inventory is intentionally scoped to copies supplied by a deployment
+adapter. It cannot discover undeclared provider exports or physical copies.
 """
 from __future__ import annotations
 
@@ -15,8 +13,6 @@ from .interface_harness import InterfaceError
 
 @dataclass(frozen=True)
 class DeclaredKeyCopy:
-    """One copy in the inventory supplied by a deployment adapter."""
-
     key_id: str
     scope: str
     digest: str
@@ -24,13 +20,7 @@ class DeclaredKeyCopy:
 
 
 class DeclaredKeyInventory:
-    """Track all declared copies and require closure before accepting retirement.
-
-    A deployment adapter should create one entry for every ordinary-volume,
-    backup, export, escrow, recovery, and provider-replica scope that it claims
-    to cover.  The inventory is intentionally strict about empty or duplicate
-    scope names.  It is a local contract checker, not a key-discovery service.
-    """
+    """Require every declared copy to be removed before accepting retirement."""
 
     def __init__(self):
         self._copies: dict[tuple[str, str], DeclaredKeyCopy] = {}

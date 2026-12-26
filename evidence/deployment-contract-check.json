@@ -1,0 +1,17 @@
+{
+  "matrix_rows": 9,
+  "all_rows_have_external_acceptance_criteria": true,
+  "protocol_sections_cover": {
+    "active-PSS": true,
+    "Pedersen": true,
+    "BAPSS": true,
+    "retirement": true,
+    "cloud": true,
+    "KMS/HSM": true,
+    "physical": true,
+    "network": true,
+    "mirror": true,
+    "literature": true
+  },
+  "scope": "bookkeeping and validation-plan check; no external deployment claim"
+}

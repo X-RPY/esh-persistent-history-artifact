@@ -24,6 +24,11 @@ found or that any result is novel by exclusion.
   It returned 42 records (36 DOI/title keys).  One Crossref query received an
   HTTP 429 response, which is preserved in the file instead of being silently
   retried or counted as zero hits.
+- A fresh bounded rerun is retained as `ranked-rerun-20261226-current.json`.
+  It returned the same 42 records and 36 DOI/title keys.  One Crossref query
+  again returned HTTP 429, and that response remains recorded in the JSON.
+  The embedded retrieval timestamp is 2026-12-26 UTC from the execution
+  environment.  This is a refreshed scoping record, not an exhaustive review.
 
 The raw retrieval contains 25 OpenAlex records for each of the three broad
 queries, 2 arXiv entries for the PSS phrase, and 1 arXiv entry for the erasure
@@ -71,5 +76,6 @@ Run `python -B search.py <new-output.json>` from this directory to repeat the
 bounded Crossref/OpenAlex title search. The existing raw and rerun files preserve their
 original API responses and timestamps. API ranking and result counts can change over
 time, so a new run must record its own UTC timestamp and must not overwrite the
-archived files. This package does not claim that the archived snapshot is a
+archived files. The current rerun adds a dated refresh but remains a bounded
+discovery search. This package does not claim that any archived snapshot is a
 systematic or exhaustive search for the current submission.

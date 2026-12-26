@@ -1,4 +1,4 @@
-"""Check the declared-copy retirement contract, including its negative case."""
+"""Check declared-copy retirement, including a residual-copy negative case."""
 from __future__ import annotations
 
 import json

@@ -17,7 +17,7 @@ python -B verify_manifest.py --strict
 python -B run_checks.py --output ../my-run
 ```
 
-The output directory must not already exist. The runner executes twenty-seven steps
+The output directory must not already exist. The runner executes twenty-five steps
 and records commands, actual environment, elapsed times and source hashes.
 It stops at the first failed step. Inspect both `summary.json` and the
 individual semantic checker logs. Installation is not performed by the runner.
@@ -136,13 +136,7 @@ individual semantic checker logs. Installation is not performed by the runner.
 - `tests/check_backup_scope.py`: 30 paired SQLite Online Backup jobs and 60 restores over a declared logical catalog; the post-retirement catalog must expose 0 shares and the retained catalog must reconstruct in 30/30 jobs. This is not cloud or physical-media evidence.
 - `tests/check_backup_generation_matrix.py`: enumerates all 32 subsets of pre-retirement key generations for one fixed 3-of-5 ciphertext catalog. It checks threshold recovery, the export gate, and wrong-key or modified-ciphertext authentication failures. This is a logical backup-scope control, not cloud backup or physical-erasure evidence.
 - `evidence/deployment-contract-matrix.json`: maps each external deployment claim to the local check that exercises its interface and records the evidence still required from a deployed platform. The entries distinguish executable local contracts from cloud, managed-key-service, physical-media, fault-domain, historical-network, and anonymous-publication evidence.
-- `evidence/deployment-validation-protocol.md`: gives a concrete acceptance protocol for each external premise, including the transcript fields, inventory records, replay artifacts, provider evidence, and sampling units required to upgrade a local contract to a deployment result. `tests/check_external_contracts.py` verifies that every matrix row has an external acceptance criterion and that the protocol covers active-PSS, handoff, BAPSS, retirement, cloud/KMS/HSM, physical domains, network archives, anonymous mirroring, and related-work search scope.
-- `artifact/code/core/deployment_contracts.py` and
-  `tests/check_declared_key_inventory.py`: require every claimed key scope to
-  be registered and removed before a declared retirement can close. The
-  negative controls reject a residual copy and an undeclared scope. This is a
-  local inventory-adapter contract and cannot discover omitted provider or
-  physical-media copies.
+- `evidence/deployment-validation-protocol.md`: gives a concrete acceptance protocol for each external premise, including transcript fields, inventory records, replay artifacts, provider evidence, and sampling units required to upgrade a local contract to a deployment result. `tests/check_external_contracts.py` verifies that every matrix row has an external acceptance criterion and that the protocol covers active-PSS, handoff, BAPSS, retirement, cloud/KMS/HSM, physical domains, network archives, anonymous mirroring, and related-work search scope. `tests/check_declared_key_inventory.py` exercises the declared-copy retirement contract and its residual-copy negative control.
 - `artifact/code/experiments/profile_s_prototype.py`: real local AEAD/file
   snapshot paths. Each of 3 layouts makes 4 file-tree copies at epochs 0 through 3. Available shares recover 4, 0 and 4 epochs. The 80 available three-node subset answers are checked against the harness secret.
 - `artifact/code/experiments/security_model.py`: the 40-row matrix expands as
@@ -200,12 +194,13 @@ cloud-backup, KMS/HSM, or physical-erasure measurement.
 ## Literature discovery
 
 The ranked records and rerunnable query script in evidence/literature-search/
-document a bounded title/metadata search. The included raw and rerun files are
-historical workspace snapshots with embedded retrieval timestamps of
-2026-12-22/23 UTC. They are retained for provenance, but are not presented as a
-current systematic search or as proof of exhaustive coverage. The directory
-records the exact query families, screening rule and mechanism-level mapping
-used in the related-work section. Results depend on index date and ranking.
+document a bounded title/metadata search. A 2026-12-26 Crossref/OpenAlex rerun
+returned 42 records and 36 unique DOI/title keys. One Crossref query returned
+HTTP 429 and remains recorded as a rate-limit result. Earlier raw and rerun
+files remain as dated snapshots for provenance. These records are not presented
+as a systematic or exhaustive review. The directory records the query
+families, screening rule and mechanism-level mapping used in the related-work
+section. Results depend on index date and ranking.
 
 `evidence/external-validation-status.md` records which checks are executable
 locally and which require deployment infrastructure, packet captures, or a

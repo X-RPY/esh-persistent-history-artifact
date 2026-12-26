@@ -90,10 +90,8 @@ Required evidence:
 * the monitor's false-acceptance and false-rejection counts, with denominators
   and a predeclared sampling plan.
 
-The local retirement monitor rejects residual copies supplied to the harness,
-and `tests/check_declared_key_inventory.py` checks closure of a caller-supplied
-inventory, including an undeclared-scope negative control. Neither check can
-discover provider-side copies or measure physical media sanitisation.
+The local retirement monitor rejects residual copies supplied to the harness.
+It does not measure provider semantics or physical media sanitisation.
 
 ## 5. Cloud backup and managed key services
 
@@ -130,4 +128,3 @@ SHA-256 values with the local publish directory. For related work, freeze the
 database set, query strings, date, screening rules and full-text decisions.
 Until those fields are recorded, describe the search as bounded discovery
 rather than a current systematic review.
-
