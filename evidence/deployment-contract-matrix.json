@@ -54,10 +54,10 @@
     },
     {
       "claim": "Anonymous online artifact mirror is reachable and matches the local archive",
-      "local_check": "none",
-      "local_status": "not checked in this local replay",
-      "external_evidence_needed": "No-login retrieval transcript and SHA-256 comparison against the final archive",
-      "deployment_status": "unverified"
+      "local_check": "GitHub Contents API and commit-specific no-login retrieval at commit 6a1ab41c2c05bb1af64b3ccfdb65fec1e7f7f8e3",
+      "local_status": "verified: the remote PDF, TeX source and SHA256SUMS.txt decode to the same bytes as the final local publish directory; the PDF is 431062 bytes with SHA-256 d3395c2a63e6ba5efe8c08bcda5cd514775cef2fbade999642cef2e5ac2b7ca6",
+      "external_evidence_needed": "None for the frozen commit; a branch-level raw URL may temporarily serve a stale CDN object",
+      "deployment_status": "verified for the commit-specific anonymous URL"
     },
     {
       "claim": "Related-work coverage is systematic",
