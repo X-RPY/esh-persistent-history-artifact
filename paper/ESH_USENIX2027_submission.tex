@@ -36,7 +36,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A proactive secret sharing (PSS) refresh replaces live shares while older backups can still supply enough shares of one epoch to reconstruct the secret. Epoch-Sealed History (ESH) encrypts recovery records under independent node--epoch keys and counts exposure on both sides of a non-atomic refresh. For exposure sets fixed before the challenge, assuming a lower-layer active-PSS joint-view simulator, an online monitor interface, and a key-retirement/freshness contract, we prove a completed-epoch privacy bound from AEAD confidentiality and explicit release and certification failure terms. We analyze two restricted instances: a Pedersen handoff under private-channel and consistent-broadcast interfaces, and a barriered Shamir refresh with a trusted authority. In 30 paired SQLite backup jobs, the post-retirement backup contained five encrypted shares and zero visible keys. Adding the pre-retirement backup recovered the secret in every job. With identical key and ciphertext access, ordinary epoch rotation yields the same recoverable shares. ESH connects that access to the PSS threshold throughout commit and recovery.
+A proactive secret sharing (PSS) refresh replaces live shares while older backups can still supply enough shares of one epoch to reconstruct the secret. Epoch-Sealed History (ESH) encrypts recovery records under independent node--epoch keys and counts exposure on both sides of a non-atomic refresh. For exposure sets fixed before the challenge, assuming a lower-layer active-PSS joint-view simulator, an online monitor interface, and a key-retirement/freshness contract, we prove a completed-epoch privacy bound from AEAD confidentiality and explicit release and certification failure terms. We analyze two restricted instances: a Pedersen handoff under authenticated private-channel and consistent-broadcast interfaces, and a barriered Shamir refresh with a trusted authority, ideal private channels, and an append-only common register. In 30 paired SQLite backup jobs, the post-retirement backup contained five encrypted shares and zero visible keys. Adding the pre-retirement backup recovered the secret in every job. With identical key and ciphertext access, ordinary epoch rotation yields the same recoverable shares. ESH connects that access to the PSS threshold throughout commit and recovery.
 
 \end{abstract}
 
@@ -232,7 +232,8 @@ Upon $\mathsf{Certified}(e+1,d_{e+1})$, node $P_i$ performs the following operat
 Before a valid commit marker, recovery selects the last authenticated committed metadata; an invalid marker or slot causes a fail-closed restart rather than guessing. PREPARE abort discards and retires candidate shares, keys, and refresh randomness. After a valid marker, recovery selects successor metadata, blocks old-epoch service, and resumes pending retirement. Secret-state recovery additionally requires an available protected key in H; S reconstructs metadata and performs threshold rejoin because its volatile key may be lost. These are required interface behaviors, not additional tested crash cases. Two slots and checksums detect torn writes, not an attacker who rolls back both the old slot and pointer. Profile H therefore requires an external monotonic counter or a state-continuity module \cite{memoir}.
 
 \subsection{Pedersen refresh-message instance}
-The prototype implements a strictly synchronous cryptographic core to measure actual cryptographic messages. Refresher $P_j$ selects
+\label{subsec:pedersen-instance}
+Assume a prime-order group of order $q>n>3t$, synchronous rounds, authenticated confidential point-to-point links, and consistent broadcast or a common default with omission deadlines for each commitment row and READY bit. Each committee fixes its controlled identities before its handoff and retains them across retries. Honest parties erase transient shares, refresh randomness, and channel state before a later compromise. These are ideal interface premises; the local reference checks message and decision inputs but does not implement or validate the broadcast or private-channel refinement. The prototype implements a strictly synchronous cryptographic core to measure actual cryptographic messages. Refresher $P_j$ selects
 \[
  f_j(X)=\sum_{k=0}^{t}a_{j,k}X^k,\ a_{j,0}=0,\quad
  u_j(X)=\sum_{k=0}^{t}b_{j,k}X^k,
@@ -273,7 +274,7 @@ Outside $\mathsf{Bad}_b$, no target-epoch key or secret state outside $\mathcal 
 \[
 \begin{aligned}
 \Adv_{\Hist}^{\mathcal A}
-&\leq \Adv_{\PSS}^{\mathcal B}+2\Adv_{\AEAD}^{\mathrm{MU\text{-}MM}}(\mathbf q)\\
+&\leq \Adv_{\PSS}^{\mathcal B}+2\Adv_{\AEAD}^{\mathrm{MU\text{-}MM}}(\mathbf q,\lambda)\\
 &\quad+\Pr[\mathsf{Bad}_0]+\Pr[\mathsf{Bad}_1].
 \end{aligned}
 \]
@@ -471,13 +472,7 @@ change that slot's formal verdict. The artifact supplies the attempt ledger in
 \path{evidence/fault-matrix/r6-attempts.csv}.
 
 \subsection{Named PSS instances and local controls}
-The two protocol instances have different trust models. BAPSS uses a
-trusted refresh authority, ideal authenticated private channels and a common
-commit barrier, and permits adaptive read-only
-boundary corruption in its ideal-channel safety theorem. The Pedersen handoff removes the refresh authority and
-allows Byzantine committee members to send arbitrary messages or veto a
-transition; its proof relies on ideal authenticated private links and
-consistent broadcast. Each committee fixes its controlled identities before its first handoff message and retains them on retries. The reference implementations exercise the resulting message and decision interfaces. On one eight-epoch storage trace both accounting labels select epochs 0 and 4. Decrypting their three distinct records and interpolating the decoded points recovers the fixture secret in each. Both labels use identical keys and ciphertexts. The protocol proofs are in \path{proof/barriered-active-pss.tex} and \path{proof/pedersen-handoff.tex}.
+The two protocol instances have different trust models. BAPSS assumes an honest trusted refresh authority, ideal authenticated private channels, and one append-only, linearizable common commit register. Its theorem permits adaptive read-only corruption of at most $t$ distinct nodes at completed-epoch boundaries, excludes corruption during refresh, and guarantees safety rather than liveness under unbounded delay. The in-memory register used by the local reference is a test harness for the ideal register interface; it does not test a durable register implementation. The Pedersen handoff removes a per-epoch online refresh authority but retains a trusted genesis dealer. It allows Byzantine committee members to send arbitrary messages or veto a transition under the group, channel, common-decision, and erasure premises in Section~\ref{subsec:pedersen-instance}. The local references exercise message and decision interfaces, not deployed channel refinements. On one eight-epoch storage trace both accounting labels select epochs 0 and 4. Decrypting their three distinct records and interpolating the decoded points recovers the fixture secret in each. Both labels use identical keys and ciphertexts. The protocol proofs are in \path{proof/barriered-active-pss.tex} and \path{proof/pedersen-handoff.tex}.
 
 \begin{table*}[t]
 \centering
@@ -490,7 +485,7 @@ Path & Common decision and first seal input & Abort or retry residue & Checked o
 \midrule
 Post-certification store & The caller supplies an already-certified share; the store accepts it only after certificate verification. & A pre-commit exit recovers the previous committed state; after manifest commit, recovery selects the new state and resolves pending retirement. & Six persistence boundaries with three process exits each; all 18 recoveries match a complete committed state. \\
 Pedersen handoff & The common board outcome covers dealer commitment rows and unanimous READY. A receiver computes its candidate from verified openings; ESH seals only after the accepted certificate. & Abort retains the visible prefix and permitted openings, with no committed successor record. Retry uses fresh dealer randomness and an attempt-bound certificate. & One abort followed by one commit in the $n=7,t=2$ reference fixture; seven successor records sealed. Broadcast and private-channel refinement are not tested. \\
-BAPSS & The trusted authority certifies updates after participant acknowledgments; the local interface check separately appends the certificate to an in-memory common register. The prepared share enters the wrapper after certificate acceptance. & A partial prepare followed by a drop aborts all nodes and clears candidates; no automatic retry path is claimed. & Eight epochs, all ten threshold subsets, channel controls and adaptive-view enumeration pass in the local reference. \\
+BAPSS & The trusted authority certifies updates after participant acknowledgments; the local interface check appends the certificate to an in-memory test harness for the ideal append-only register. The prepared share enters the wrapper after certificate acceptance. & A partial prepare followed by a drop aborts all nodes and clears candidates; no automatic retry path is claimed. & Eight epochs, all ten threshold subsets, channel controls and adaptive-view enumeration pass in the local reference; durable-register refinement is untested. \\
 Backup export gate & The gate decides over keys and ciphertexts in the databases supplied to one export call; all records were sealed earlier. & Refusal writes no archive. No approval ledger survives across calls or restarts. & Thirty paired SQLite jobs and all 32 key-generation subsets; separate partial calls pass, their union in one call is refused. \\
 Multi-VM relay & The available record is controller/supervisor classification plus endpoint status; packet-level common-decision behavior is not independently replayable from the archive. The batch does not isolate a first ESH seal input. & The attempt ledger preserves formal exits and reevaluation status, but full per-attempt network bundles are absent. & Twenty software endpoints, 30 epochs, and the summarized R6 slot ledger; no physical-domain inference. \\
 \bottomrule
