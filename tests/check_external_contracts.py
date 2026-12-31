@@ -14,6 +14,7 @@ REQUIRED_TERMS = {
     "Pedersen": ("Pedersen", "broadcast"),
     "BAPSS": ("BAPSS", "append-only"),
     "retirement": ("retirement", "residual"),
+    "export ledger": ("recipient", "reservation", "ledger", "rollback"),
     "cloud": ("cloud", "backup"),
     "KMS/HSM": ("KMS/HSM", "deletion"),
     "physical": ("physical", "fault"),

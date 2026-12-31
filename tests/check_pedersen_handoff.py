@@ -5,6 +5,7 @@ import hashlib
 import itertools
 import json
 import random
+import secrets
 import sys
 from pathlib import Path
 
@@ -77,17 +78,40 @@ def retry_and_seal(header, shares):
         assert not verify(dict(cert, digest=digest(transcript[0])))
         view = ActivePSSView('retry-fixture', N, (1,), tuple(transcript),
                              (cert,), private_port, {})
-        wrapped = simulate_esh_wrapper(view,{1:{0,1}},verify,threshold=T,record_length=1)
+        # Inspect all synthetic payloads in this fixture. The wrapper only
+        # publishes key replies for the two designated receiver slots.
+        fixture_keys = []
+
+        def draw_key(size):
+            key = secrets.token_bytes(size)
+            fixture_keys.append(key)
+            return key
+
+        wrapped = simulate_esh_wrapper(view, {1: {0, 1}}, verify, threshold=T,
+                                       record_length=1, key_source=draw_key)
         assert wrapped['lower_transcript'] == tuple(transcript)
         assert len(wrapped['receipts']) == 1 and len(wrapped['records']) == N
-        sealed = wrapped['records'][0]['ciphertext']
-        opened = AESGCM(wrapped['permitted_key_replies'][(1,0)]).decrypt(
-            sealed[:12],sealed[12:],_aad('retry-fixture',0,1,cert['digest']))
-        assert opened == private_port[(1,0)]
+        assert set(wrapped['permitted_key_replies']) == set(private_port)
+        opened_shares = 0
+        dummy_payloads = 0
+        for i, (key, record) in enumerate(zip(fixture_keys, wrapped['records'], strict=True)):
+            assert (record['node'], record['epoch']) == (i, 1)
+            sealed = record['ciphertext']
+            opened = AESGCM(key).decrypt(sealed[:12], sealed[12:],
+                                         _aad('retry-fixture', i, 1, cert['digest']))
+            if (1, i) in private_port:
+                assert key == wrapped['permitted_key_replies'][1, i]
+                assert opened == private_port[1, i]
+                opened_shares += 1
+            else:
+                assert opened == bytes(1)
+                dummy_payloads += 1
+        assert (opened_shares, dummy_payloads) == (2, 5)
         return dict(old_envelope=['O1','O2'],new_envelope=['N1','N2'],
                     attempts=[dict(id=1,ready=False,board_digest=digest(transcript[0])),
                               dict(id=2,ready=True,board_digest=cert['digest'])],
                     sealed_successor_records=len(wrapped['records']),
+                    checked_share_payloads=opened_shares, checked_zero_payloads=dummy_payloads,
                     accepted_receipts=len(wrapped['receipts']),private_port_matches_opening=True,
                     scope='in-memory board and sample-view wrapper; generated fixture')
     raise AssertionError('expected a committed retry')

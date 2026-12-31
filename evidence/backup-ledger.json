@@ -1,0 +1,190 @@
+{
+  "scope": "one local SQLite ledger, trusted logical catalog IDs",
+  "n": 5,
+  "t": 2,
+  "clean_restart": {
+    "worker_exit": 0,
+    "initial": {
+      "prior": [],
+      "external_keys": [],
+      "requested_keys": [
+        1,
+        2
+      ],
+      "admitted": true,
+      "retained": [
+        1,
+        2
+      ]
+    },
+    "after_restart": {
+      "prior": [
+        1,
+        2
+      ],
+      "external_keys": [],
+      "requested_keys": [
+        3
+      ],
+      "admitted": false,
+      "retained": [
+        1,
+        2
+      ]
+    },
+    "duplicate_retry": {
+      "prior": [
+        1,
+        2
+      ],
+      "external_keys": [],
+      "requested_keys": [
+        1,
+        2
+      ],
+      "admitted": true,
+      "retained": [
+        1,
+        2
+      ]
+    }
+  },
+  "exit_before_delivery": {
+    "worker_exit": 73,
+    "initial": null,
+    "after_restart": {
+      "prior": [
+        1,
+        2
+      ],
+      "external_keys": [],
+      "requested_keys": [
+        3
+      ],
+      "admitted": false,
+      "retained": [
+        1,
+        2
+      ]
+    },
+    "duplicate_retry": {
+      "prior": [
+        1,
+        2
+      ],
+      "external_keys": [],
+      "requested_keys": [
+        1,
+        2
+      ],
+      "admitted": true,
+      "retained": [
+        1,
+        2
+      ]
+    }
+  },
+  "external_then_omitted": [
+    {
+      "prior": [],
+      "external_keys": [
+        3
+      ],
+      "requested_keys": [
+        1,
+        2
+      ],
+      "admitted": false,
+      "retained": [
+        3
+      ]
+    },
+    {
+      "prior": [
+        3
+      ],
+      "external_keys": [],
+      "requested_keys": [
+        1,
+        2
+      ],
+      "admitted": false,
+      "retained": [
+        3
+      ]
+    }
+  ],
+  "external_over_limit": [
+    {
+      "prior": [],
+      "external_keys": [
+        1,
+        2,
+        3
+      ],
+      "requested_keys": [],
+      "admitted": false,
+      "retained": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "prior": [
+        1,
+        2,
+        3
+      ],
+      "external_keys": [],
+      "requested_keys": [],
+      "admitted": false,
+      "retained": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "isolated_scopes": [
+    "recipient",
+    "session",
+    "epoch"
+  ],
+  "refused": [
+    "mixed_scope",
+    "reinitialization",
+    "missing_ledger"
+  ],
+  "split": {
+    "keys_first": "allow,deny",
+    "records_first": "allow,deny"
+  },
+  "concurrent": {
+    "rounds": 20,
+    "independent_connections_per_round": 2,
+    "exactly_one_approved": 20
+  },
+  "fixed_policy": {
+    "envelope": [
+      1,
+      2
+    ],
+    "catalogs": 32,
+    "admitted": 4,
+    "standalone_admitted": 16,
+    "additional_refusals": 12,
+    "key_only_outside_blocked": true,
+    "unlisted_epoch_blocked": true,
+    "external_outside_persists": true
+  },
+  "ordered_pairs": {
+    "schedules": 1024,
+    "individually_admissible_pairs": 256,
+    "additional_second_refusals": 150,
+    "both_admitted": 106,
+    "second_blocked": 406,
+    "first_blocked": 256,
+    "both_blocked": 256
+  }
+}

@@ -32,6 +32,13 @@
       "deployment_status": "local logical evidence only"
     },
     {
+      "claim": "Previously released rows count toward later requests for the same recipient, session and epoch",
+      "local_check": "tests/check_backup_ledger.py",
+      "local_status": "1,024 ordered pairs, 150 additional refusals among 256 individually admissible pairs, two worker exits, 20 concurrent races and 4 of 32 admitted with a fixed envelope",
+      "external_evidence_needed": "Stable recipient groups, trusted scope labels, reconciled external holdings, exclusive mediation of releases and rollback protection for the ledger",
+      "deployment_status": "local logical evidence only"
+    },
+    {
       "claim": "Pedersen handoff and BAPSS satisfy their ideal communication interfaces",
       "local_check": "tests/check_pedersen_handoff.py, tests/check_barriered_active_pss.py, tests/check_concrete_interfaces.py",
       "local_status": "passed for reference implementations and in-memory fixtures",
@@ -54,15 +61,15 @@
     },
     {
       "claim": "Anonymous online artifact mirror is reachable and matches the local archive",
-      "local_check": "commit-specific no-login Contents API verification at df081ce6845df36a8d276fc605e89596ab004ba4",
-      "local_status": "passed: PDF, TeX, SHA256SUMS.txt, deployment protocol, status file and contract matrix match byte for byte",
-      "external_evidence_needed": "Repeat the no-login retrieval after any later publication or force-push",
-      "deployment_status": "publication consistency verified for commit df081ce6845df36a8d276fc605e89596ab004ba4; deployment claims remain separate"
+      "local_check": "verify_manifest.py --strict on a fresh extraction and a complete comparison with the intended release",
+      "local_status": "The previous no-login source check covered six files from an earlier revision. Release verification is recorded separately.",
+      "external_evidence_needed": "Unauthenticated download of the actual reviewer archive with matching file set, manifest and contents",
+      "deployment_status": "requires release-specific anonymous verification"
     },
     {
       "claim": "Related-work coverage is systematic",
       "local_check": "evidence/literature-search/search.py and evidence/literature-search/ranked-rerun-20261226-current.json",
-      "local_status": "bounded Crossref/OpenAlex refresh dated 2026-12-26 UTC: 42 records, 36 unique DOI/title keys, one preserved Crossref HTTP 429; not a systematic or exhaustive review",
+      "local_status": "Archived Crossref/OpenAlex search with 42 records, 36 unique DOI/title keys and one HTTP 429. Dates follow the recording environment.",
       "external_evidence_needed": "A prespecified database set, query plan, inclusion/exclusion procedure, date freeze, and protocol-level reading record",
       "deployment_status": "bounded search only"
     }

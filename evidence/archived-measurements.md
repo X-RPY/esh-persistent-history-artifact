@@ -6,9 +6,6 @@ The historical implementation-level crash campaign recorded 24 terminal-consiste
 
 The 20-endpoint relay evidence covers 30 epochs. The Guomi batch recorded 20 Ready, EraseAck and post-commit statuses per epoch. Its controller deliberately staggered startup by about 20 seconds. The R6 ledger in fault-matrix/ gives attempt and slot outcomes, including five failed baseline attempts. The per-attempt network bundles are outside the distributed archive.
 
-The local fixed-seed security matrix, SQLite backup jobs and the frozen historical measurements use separate inputs. The package runner regenerates the first two. The paired backup output has 60 observations in 30 jobs. An additional threshold control verifies that two-node and third-node catalogs pass separately, while their cumulative three-node union is refused. This is a logical catalog check and not a deployment failure-rate estimate.
-
-
-The threshold-aware export control additionally approves the two-node and third-node catalogs individually, then refuses their cumulative three-node union. This is a logical catalog check, not a deployment failure-rate estimate.
+The fixed-seed matrix, paired SQLite backups and persistent ledger can be regenerated. The 30 paired jobs contain 60 restores. The stateless gate checks one supplied union. The ledger uses one five-record fixture for 1,024 two-request schedules. The 150 additional refusals are among 256 individually admissible pairs. The two exits and 20 concurrent races exercise separate schedules. These denominators describe different checks.
 
 The backup-generation matrix enumerates all 32 subsets of the five pre-retirement key generations against one fixed post-retirement ciphertext catalog. Sixteen subsets with at least three usable keys reconstruct the known answer and are refused by the logical export gate; sixteen subsets below threshold remain exportable. A wrong-key and modified-ciphertext control produces one readable node, rejects authentication for two nodes, and does not reconstruct. This matrix is a local catalog experiment and does not measure cloud backup governance, managed key services, or physical erasure.

@@ -12,11 +12,9 @@ media observation.
 | KMS/HSM retirement | The artifact checks a managed-retirement interface and rejects residual local copies supplied to the harness. | A real KMS/HSM run with provider audit records and documented deletion semantics. |
 | Physical erasure | No local result is interpreted as physical-media sanitisation. | A platform-specific sanitisation experiment and its provider evidence, such as the applicable NIST 800-88 procedure. |
 | Network replay | Supervisor summaries and endpoint attempt records are included. | A packet-level capture or complete per-run raw network bundle. The current package has no such capture. |
-| Anonymous mirror | Verified without login at commit `df081ce6845df36a8d276fc605e89596ab004ba4`. The remote PDF, TeX source, `SHA256SUMS.txt`, deployment protocol, status file and contract matrix all match the local publish directory byte for byte. The PDF SHA-256 is `2c2dcaf6347562017e8c0123dffddcb00a2792fd848d0b823bbf7f4518d6d6c9`. | Re-run the same no-login retrieval after any later publication or force-push. |
+| Repeated exports | SQLite checked all 1,024 ordered pairs, two worker exits and 20 concurrent races. A fixed envelope admitted 4 of 32 single catalogs. | Stable recipient groups, authenticated catalog IDs, complete external inventory and a rollback-protected ledger. |
+| Anonymous mirror | The manifest supports an exact comparison after download. A previous source-host check compared six files at an earlier revision. | Retrieve the actual reviewer archive without login and compare the complete file set and SHA-256 values for the intended release. |
 
-The package therefore reports the first column as executable evidence and keeps
-the second column as an integration requirement.  No value in the local result
-files estimates a production deletion rate or proves an independent physical
-failure domain. The mirror check above establishes publication consistency for
-this commit only. It does not establish any of the external deployment claims.
-
+No local result estimates a production deletion rate or establishes physical
+failure-domain independence. Publication checks are recorded outside the
+artifact to avoid referencing the digest of a file containing its own digest.

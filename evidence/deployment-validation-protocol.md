@@ -102,8 +102,15 @@ For KMS/HSM, use provider-supported deletion and recovery APIs, retain the
 provider audit record, and document replication, escrow and retention rules.
 Report logical recovery and key-unavailability results separately.
 
-The local SQLite and file-tree experiments are a logical backup-scope control.
-They are not cloud, KMS/HSM, or physical-media measurements.
+For repeated exports, map all credentials of each recipient group to a
+stable ID. Reconcile its previous reservations with direct restores, key
+exports and copies. Check the ledger before and after each call, including
+a refusal, a duplicate, an over-limit outside inventory and a crash before
+delivery. Exercise concurrent requests and verify that an earlier snapshot
+of the ledger cannot replace its authoritative state. Record the recipient,
+session, epoch, key and record IDs, external inventory and decision for each
+request. The local SQLite test covers process restart and serialization.
+Trusted inventory and a rollback-resistant history remain platform inputs.
 
 ## 6. Physical fault domains
 
@@ -122,9 +129,10 @@ endpoint status table is an aggregate record, not a per-run replay package.
 
 ## 8. Anonymous mirror and related work
 
-Use a commit-specific no-login URL for the frozen artifact. Retrieve the PDF,
-TeX sources and manifest through an unauthenticated request and compare their
-SHA-256 values with the local publish directory. For related work, freeze the
+Retrieve the frozen reviewer ZIP without login. Run the strict manifest
+check on a clean extraction and compare every file, including the manifest,
+to the release by SHA-256. Check the actual anonymous distribution separately
+from the source host. For related work, freeze the
 database set, query strings, date, screening rules and full-text decisions.
 Until those fields are recorded, describe the search as bounded discovery
 rather than a current systematic review.

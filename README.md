@@ -1,23 +1,28 @@
 # ESH local research replay
 
-This package contains the locally runnable subset described in the research
-revision. The manuscript and proofs are included for technical review. The primary PDF and its buildable TeX are in paper/. The vector figure sources and PDFs are in paper/figures/. Compile from that directory with the adjacent proof/ directory present. The supplementary proof PDF is proof/ESH_proofs.pdf. From proof/, run latexmk -pdf ESH_proofs.tex to rebuild it.
-The package does not contain a deployed distributed communication service, a
-cloud snapshot campaign, or the full historical network archive. The
-cryptographic-channel and consistent-broadcast functionalities used by the
-Pedersen theorem remain ideal assumptions.
+Open `paper/ESH_USENIX2027.pdf` for the paper. Both main PDF names contain
+the same manuscript. Start with Section 8.1 for the paired backup experiment
+and Table 3 for the scope of each protocol and implementation. Table 1 uses
+the `clean_restart` and `external_then_omitted` traces in
+`evidence/backup-ledger.json`.
+
+Run `latexmk -pdf ESH_USENIX2027_submission.tex` from `paper/`, keeping
+`proof/` alongside it. The vector figure sources and compiled PDFs are in
+`paper/figures/`. From `proof/`, run `latexmk -pdf ESH_proofs.tex` for
+the supplementary protocol proofs.
 
 ## Run
 
 Tested environment: Windows 11, CPython 3.14.7, cryptography 50.0.0,
-NumPy 2.5.4. Install `requirements.txt` in an isolated environment, then:
+NumPy 2.5.4 and SQLite 3.50.4. The SQLite checks use Python connections
+with serialize() and deserialize() support. Install `requirements.txt` in an isolated environment, then:
 
 ```powershell
 python -B verify_manifest.py --strict
 python -B run_checks.py --output ../my-run
 ```
 
-The output directory must not already exist. The runner executes twenty-seven steps
+The output directory must not already exist. The runner executes 28 steps
 and records commands, actual environment, elapsed times and source hashes.
 It stops at the first failed step. Inspect both `summary.json` and the
 individual semantic checker logs. Installation is not performed by the runner.
@@ -105,15 +110,16 @@ individual semantic checker logs. Installation is not performed by the runner.
   openings, every 3-of-7 reconstruction subset, abort on a tampered private
   opening, public complaint abort, fail-closed missing sender and wrong-anchor
   cases, and one omitted delivery for each of the seven possible single
-  corrupted receivers. A known-discrete-log negative control changes the
+  corrupted receivers. In a simulated retry transcript the test checks the
+  two designated share payloads, five zero replacements and the exact set
+  of allowed key replies against generated fixture values.
+  A known-discrete-log negative control changes the
   accepted constant, illustrating why the theorem requires binding. It does
   not implement reliable broadcast/private networking or prove the production
   discrete-log assumption.
 - `proof/pedersen-handoff.tex`: protocol definition, correctness reduction,
   prefix-selected committee coupling, and a fixed-envelope ESH history corollary.
-- The primary manuscript is paper/ESH_USENIX2027.pdf. From paper/, run
-  latexmk -pdf ESH_USENIX2027_submission.tex to compile the accompanying source.
-  Historical measurement units and denominators are in evidence/archived-measurements.md.
+- Historical measurement units and denominators are in `evidence/archived-measurements.md`.
 - `proof/active-pss-interface.tex`: standalone statement and proof of the
   active-PSS interface composition theorem included in the research manuscript.
   It assumes a selective lower-layer active simulator and explicit monitor/key
@@ -135,6 +141,10 @@ individual semantic checker logs. Installation is not performed by the runner.
   fresh, so ciphertext digests differ between reruns; sizes and counts match.
 - `tests/check_backup_scope.py`: 30 paired SQLite Online Backup jobs and 60 restores over a declared logical catalog; the post-retirement catalog must expose 0 shares and the retained catalog must reconstruct in 30/30 jobs. This is not cloud or physical-media evidence.
 - `tests/check_backup_generation_matrix.py`: enumerates all 32 subsets of pre-retirement key generations for one fixed 3-of-5 ciphertext catalog. It checks threshold recovery, the export gate, and wrong-key or modified-ciphertext authentication failures. This is a logical backup-scope control, not cloud backup or physical-erasure evidence.
+- `artifact/code/core/backup_ledger.py` and `tests/check_backup_ledger.py`:
+  transactional logical export, restart, concurrency, separate key and record
+  histories and optional fixed key sets. Compare the replay's
+  `backup-ledger.json` with `evidence/backup-ledger.json`.
 - `evidence/deployment-contract-matrix.json`: maps each external deployment claim to the local check that exercises its interface and records the evidence still required from a deployed platform. The entries distinguish executable local contracts from cloud, managed-key-service, physical-media, fault-domain, historical-network, and anonymous-publication evidence.
 - `evidence/deployment-validation-protocol.md`: gives a concrete acceptance protocol for each external premise, including transcript fields, inventory records, replay artifacts, provider evidence, and sampling units required to upgrade a local contract to a deployment result. `tests/check_external_contracts.py` verifies that every matrix row has an external acceptance criterion and that the protocol covers active-PSS, handoff, BAPSS, retirement, cloud/KMS/HSM, physical domains, network archives, anonymous mirroring, and related-work search scope. `tests/check_declared_key_inventory.py` exercises the declared-copy retirement contract and its residual-copy negative control.
 - `artifact/code/experiments/profile_s_prototype.py`: real local AEAD/file
@@ -168,19 +178,38 @@ increments are hidden in the proved passive instance; revealed increments are
 an intentional attack control. Neither result establishes unrestricted
 adaptive or Byzantine composition.
 
-Install the dependencies listed in requirements.txt. The paper directory includes the USENIX LaTeX style with its original notices.
+The paper directory includes the USENIX LaTeX style with its original notices.
 
 ## Backup and channel checks
 
-The backup-scope step validates both restore and export decisions. In the
-single-epoch fixture, the gate exports the post-retirement logical catalog and
-refuses the two-generation catalog. The threshold control invokes the stateless
-export gate separately for the two-node catalog and the third-node catalog,
-then refuses a single request containing their three-node union. The gate stores
-no approval history across requests or restarts, so the result establishes
-cumulative accounting over a supplied catalog union, not persistent
-cross-request control. The retained pre-retirement database is readable
-independently. SQL-level results concern visible rows only.
+The standalone backup gate checks one supplied union at a time. It allows
+{1, 2} and {3} separately and refuses their union for a 3-of-5 sharing.
+The persistent gate adds previous reservations for a recipient, session and
+epoch, plus already acquired holdings reported in the external inventory.
+It stores key and record IDs separately and counts distinct matches. A
+refusal still records external holdings. An interrupted delivery can consume
+capacity because the reservation commits before the ZIP is built.
+
+The 32 catalogs all use the same five ciphertexts. The persistent gate runs
+1,024 ordered pairs with separate recipient IDs. Of 256 pairs that pass each
+standalone check, 106 pass both requests and 150 lose the second approval.
+The four complete counts are 106 allow/allow, 406 allow/deny, 256 deny/allow
+and 256 deny/deny. With a predeclared key set {1, 2}, four of 32 catalogs
+pass on first request, compared with 16 under a count alone. These are
+enumerations. The separate 30 paired jobs vary the underlying sharing.
+
+Provision an empty SQLite ledger once with `initialize_ledger`. Call
+`export_catalog` with the authoritative ledger path and trusted catalogs.
+The test fixture shows the `export_scope`, `vault` and `shares` schema.
+It checks reopening after normal exit and after an exit between commit and
+delivery, 20 two-connection races, out-of-order key and record arrivals,
+and a previously over-limit inventory omitted on the following request.
+Each approved archive is built from the selected logical rows. The deployment
+must group colluding recipients, authenticate labels, stop ledger rollback,
+mediate all relevant releases and inventory outside copies. Direct access to
+an existing backup bypasses this gate. The gate covers a subset of the
+monitor's duties and counts potential matches before authentication.
+
 The BAPSS implementation samples separate encryption and acknowledgment keys
 for each update. The replay checks rejection under either wrong role.
 
@@ -194,21 +223,14 @@ cloud-backup, KMS/HSM, or physical-erasure measurement.
 ## Literature discovery
 
 The ranked records and rerunnable query script in evidence/literature-search/
-document a bounded title/metadata search. A 2026-12-26 Crossref/OpenAlex rerun
-returned 42 records and 36 unique DOI/title keys. One Crossref query returned
-HTTP 429 and remains recorded as a rate-limit result. Earlier raw and rerun
-files remain as dated snapshots for provenance. These records are not presented
-as a systematic or exhaustive review. The directory records the query
-families, screening rule and mechanism-level mapping used in the related-work
-section. Results depend on index date and ranking.
+document a bounded title and metadata search. The archived Crossref/OpenAlex
+rerun contains 42 records and 36 unique DOI or title keys. One Crossref query
+returned HTTP 429. Dates on archived files reflect the recording environment.
+The search note describes screening, mechanisms and the scope of the records.
 
-`evidence/external-validation-status.md` records which checks are executable
-locally and which require deployment infrastructure, packet captures, or a
-no-login mirror. It is included to keep the evidence boundary machine-readable
-without changing the manuscript's conditional theorem.
-
-`evidence/deployment-contract-matrix.json` provides the same distinction in
-machine-readable form for each interface and deployment claim.
+`evidence/external-validation-status.md` and
+`evidence/deployment-contract-matrix.json` describe the local checks and
+the external inputs needed to assess a particular deployment.
 
 ## Proof and replay revisions
 

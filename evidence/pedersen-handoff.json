@@ -21,6 +21,8 @@
       }
     ],
     "sealed_successor_records": 7,
+    "checked_share_payloads": 2,
+    "checked_zero_payloads": 5,
     "accepted_receipts": 1,
     "private_port_matches_opening": true,
     "scope": "in-memory board and sample-view wrapper; generated fixture"

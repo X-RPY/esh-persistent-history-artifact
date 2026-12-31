@@ -36,10 +36,10 @@
   \node[anchor=west,font=\small\bfseries,text=navy,fill=white,inner sep=1pt] at (.38,4.30)
     {Commit order};
   \node[panel] at (2.78,2.82) {
-    1. Seal the old history record.\\
-    2. Write candidate epoch, share, key handle and digest to the inactive slot.\\
-    3. Persist and validate the slot and certificate.\\
-    4. Advance the commit sequence or active pointer; then retire old state.};
+    1. Check certificate and seal the new share.\\
+    2. Persist the new record and key handle.\\
+    3. Persist the inactive slot with its epoch and integrity digests.\\
+    4. Switch the active pointer, then retire old state.};
 
   \node[anchor=west,font=\small\bfseries,text=navy,fill=white,inner sep=1pt] at (6.12,4.30)
     {Crash recovery};
@@ -57,6 +57,6 @@
 
   \node[draw=navy,fill=navy!4,rounded corners=1pt,align=center,
         text width=15.3cm,font=\scriptsize,text=navy,inner sep=4pt] at (8.05,.78)
-    {The commit point gives deterministic crash recovery; exposure accounting evaluates share reachability across the transition.};
+    {Recovery follows the durable pointer. The previous key stays in scope until retirement completes.};
 \end{tikzpicture}
 \end{document}

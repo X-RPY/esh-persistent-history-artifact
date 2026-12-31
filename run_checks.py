@@ -44,6 +44,7 @@ def main():
         ('same-contract', ['-B', str(ROOT/'tests/check_same_contract.py'), str(out/'same-contract')]),
         ('backup-scope', ['-B', str(ROOT/'tests/check_backup_scope.py'), str(out/'backup-scope.json')]),
         ('backup-generation-matrix', ['-B', str(ROOT/'tests/check_backup_generation_matrix.py'), str(out/'backup-generation-matrix.json')]),
+        ('backup-ledger', ['-B', str(ROOT/'tests/check_backup_ledger.py'), str(out/'backup-ledger.json')]),
         ('profile-s', ['-B', str(a/'code/experiments/profile_s_prototype.py'), '--output', str(out/'profile-s'), '--epochs', '8', '--nodes', '5', '--threshold', '2', '--takeover-epoch', '3']),
         ('profile-s-check', ['-B', str(a/'check-profile-s-result.py'), str(out/'profile-s/profile-s-prototype.json')]),
         ('model-revision', ['-B', str(ROOT/'tests/check_model_revision.py'), str(out/'model-revision.json')]),
